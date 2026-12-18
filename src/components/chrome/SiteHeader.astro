@@ -1,0 +1,125 @@
+---
+/**
+ * Logo, main nav, social links and display settings.
+ *
+ * The default slot takes buttons that belong to one page, such as the toggle
+ * for a paper's contents. Below 640px the links move into MobileNav.
+ */
+import { SITE_NAME, navLinks, socialLinks, themeSettings } from '../../data/site';
+import ThemeSettings from '../../theming/ThemeSettings.astro';
+import MobileNav from './MobileNav.astro';
+import SocialIcon from './SocialIcon.astro';
+import StickyHeader from './StickyHeader.astro';
+
+const current = (href: string) => (href === Astro.url.pathname ? 'page' : undefined);
+---
+
+<StickyHeader>
+  <header class="bar">
+    <a class="logo" href="/">{SITE_NAME}</a>
+
+    <nav class="links" aria-label="Main">
+      <ul>
+        {
+          navLinks.map(({ label, href }) => (
+            <li>
+              <a href={href} aria-current={current(href)}>
+                {label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="actions">
+      {
+        socialLinks.map(({ label, href, icon }) => (
+          <a class="social" href={href} aria-label={label}>
+            <SocialIcon name={icon} />
+          </a>
+        ))
+      }
+      <slot />
+      <ThemeSettings settings={themeSettings} />
+      <MobileNav />
+    </div>
+  </header>
+</StickyHeader>
+
+<style>
+  .bar {
+    --panel-top: calc(var(--header-height) + 0.5rem);
+    --panel-right: max(var(--gutter), (100vw - var(--container-site)) / 2);
+
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    box-sizing: content-box;
+    max-width: var(--container-site);
+    min-height: 3.75rem;
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+    font-family: var(--font-sans);
+  }
+
+  a {
+    color: var(--heading);
+    text-decoration: none;
+  }
+
+  .logo {
+    margin-inline-end: auto;
+    font: 300 1.425rem/1.6 var(--font-logo);
+    white-space: nowrap;
+  }
+
+  .links ul {
+    display: flex;
+    gap: 1.5rem;
+    font-size: 1rem;
+    white-space: nowrap;
+  }
+
+  .links a {
+    display: block;
+    padding-block: 0.5rem;
+    text-underline-offset: 0.3rem;
+    text-decoration-thickness: 2px;
+  }
+
+  .links a:hover,
+  .links a[aria-current] {
+    text-decoration-line: underline;
+  }
+
+  .links a[aria-current] {
+    font-weight: 500;
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    /* Lines the last icon up with the edge of the content. */
+    margin-inline-end: -0.625rem;
+  }
+
+  .social {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: var(--radius);
+  }
+
+  .social:hover {
+    color: var(--muted);
+  }
+
+  @media (max-width: 39.99rem) {
+    .links,
+    .social {
+      display: none;
+    }
+  }
+</style>

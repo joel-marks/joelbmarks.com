@@ -21,9 +21,8 @@ const showMode = mode.policy === 'adjustable';
 {
   (showPreset || showMode) && (
     <theme-settings>
-      <button type="button" class="trigger" popovertarget="theme-panel">
+      <button type="button" class="trigger" popovertarget="theme-panel" aria-label="Display settings">
         <Palette width="20" height="20" aria-hidden="true" />
-        Display settings
       </button>
 
       <div id="theme-panel" class="panel" popover role="dialog" aria-label="Display settings">
@@ -72,11 +71,21 @@ const showMode = mode.policy === 'adjustable';
             display: none;
           }
 
-          .trigger,
+          .trigger {
+            display: grid;
+            place-items: center;
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: var(--radius);
+            color: var(--heading);
+            cursor: pointer;
+          }
+
+          .trigger:hover {
+            color: var(--muted);
+          }
+
           .reset {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.45em;
             padding: 0.6rem 1.1rem;
             border: 1px solid var(--button-border);
             border-radius: var(--radius);
@@ -86,16 +95,16 @@ const showMode = mode.policy === 'adjustable';
             cursor: pointer;
           }
 
-          .trigger:hover,
           .reset:hover {
             border-color: var(--button-border-hover);
           }
 
           .panel {
             position: fixed;
-            inset: 1rem 1rem auto auto;
+            /* The page can place the panel by setting --panel-top and --panel-right. */
+            inset: var(--panel-top, 1rem) var(--panel-right, 1rem) auto auto;
             width: min(18rem, calc(100vw - 2rem));
-            max-height: calc(100dvh - 2rem);
+            max-height: calc(100dvh - var(--panel-top, 1rem) - 1rem);
             margin: 0;
             padding: 1.25rem;
             overflow-y: auto;
@@ -149,7 +158,6 @@ const showMode = mode.policy === 'adjustable';
           }
 
           @media (prefers-reduced-motion: no-preference) {
-            .trigger,
             .reset {
               transition: border-color 0.2s ease;
             }
