@@ -1,0 +1,14 @@
+---
+/** Wraps rendered Markdown. Styles are in styles/prose.css. */
+import CopyCode from './CopyCode.astro';
+
+interface Props {
+  variant?: 'page' | 'paper';
+}
+
+const { variant = 'page' } = Astro.props;
+---
+
+<CopyCode>
+  <div class:list={['prose', variant === 'paper' && 'prose-paper']}><slot /></div>
+</CopyCode>
