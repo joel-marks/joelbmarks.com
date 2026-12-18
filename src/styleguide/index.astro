@@ -1,0 +1,163 @@
+---
+/**
+ * Development only: every component on one page. Change the preset and mode
+ * from the header's display settings.
+ */
+import LinkedinLogo from 'phosphor-astro/LinkedinLogoFill.astro';
+import Button from '../components/content/Button.astro';
+import Callout from '../components/content/Callout.astro';
+import EntryCard from '../components/content/EntryCard.astro';
+import Prose from '../components/content/Prose.astro';
+import ContactForm from '../components/form/ContactForm.astro';
+import ContentsToggle from '../components/paper/ContentsToggle.astro';
+import PaperSheet from '../components/paper/PaperSheet.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { readTokens } from '../theming/tokens';
+import { presetIds, presetModes, presets } from '../theming/presets';
+import paper from '../theming/presets/paper.css?raw';
+import './diagram-placeholder.css';
+import { samplePaper } from './paper-data';
+import { Content as SamplePage } from './sample-page.md';
+import { Content as SamplePaper } from './sample-paper.md';
+
+const tokens = Object.keys(readTokens(paper, 'light'));
+const callouts = ['note', 'info', 'tip', 'warning', 'danger'] as const;
+---
+
+<BaseLayout title="Styleguide" description="Every component, for development only.">
+  <ContentsToggle slot="header-actions" />
+
+  <div class="guide">
+    <h1>Styleguide</h1>
+    <p>
+      Development only. Use the display settings in the header to switch between{' '}
+      {presetIds.map((id) => `${presets[id].label} (${presetModes(id).join(', ')})`).join('; ')}.
+    </p>
+
+    <section data-guide="buttons" aria-labelledby="guide-buttons">
+      <h2 id="guide-buttons">Buttons</h2>
+      <div class="row">
+        <Button href="/papers/">Default</Button>
+        <Button href="/about/" size="small">Small</Button>
+        <Button href="https://example.com/" newTab>New tab</Button>
+        <Button href="https://example.com/" icon={LinkedinLogo}>With icon</Button>
+        <Button variant="accent">Accent</Button>
+      </div>
+    </section>
+
+    <section data-guide="callouts" aria-labelledby="guide-callouts">
+      <h2 id="guide-callouts">Callouts</h2>
+      {
+        callouts.map((type) => (
+          <Callout type={type}>
+            <p>
+              A callout of type {type}, with a <a href="/about/">link</a>.
+            </p>
+          </Callout>
+        ))
+      }
+      {
+        callouts.map((type) => (
+          <Callout type={type} title={`A titled ${type}`} cta={{ label: 'A button', href: '/papers/' }}>
+            <p>With a title the icon is left out.</p>
+          </Callout>
+        ))
+      }
+    </section>
+
+    <section data-guide="cards" aria-labelledby="guide-cards">
+      <h2 id="guide-cards">Entry cards</h2>
+      <EntryCard
+        title="A sample paper with a title long enough to wrap onto a second line"
+        href="/papers/sample/"
+        summary="One sentence that says what the paper is about."
+        published={samplePaper.published}
+        author={samplePaper.author}
+      />
+      <EntryCard
+        title="A sample demo"
+        href="/demos/sample/"
+        summary="One sentence that says what the demo does."
+        published={samplePaper.published}
+      />
+    </section>
+
+    <section data-guide="form" aria-labelledby="guide-form">
+      <h2 id="guide-form">Contact form</h2>
+      <ContactForm />
+    </section>
+
+    <section data-guide="prose" aria-labelledby="guide-prose">
+      <h2 id="guide-prose">Text</h2>
+      <Prose><SamplePage /></Prose>
+    </section>
+
+    <section data-guide="tokens" aria-labelledby="guide-tokens">
+      <h2 id="guide-tokens">Colours</h2>
+      <ul class="swatches">
+        {
+          tokens.map((name) => (
+            <li>
+              <span style={`background: var(--${name})`} />
+              {name}
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <h2>Paper</h2>
+    <p>Also <a href="/styleguide/paper/">on its own page</a>, in the real layout.</p>
+  </div>
+
+  <div data-guide="paper">
+    <PaperSheet {...samplePaper}><SamplePaper /></PaperSheet>
+  </div>
+</BaseLayout>
+
+<style>
+  .guide {
+    max-width: var(--container-main);
+    margin-inline: auto;
+  }
+
+  .guide > h1 {
+    margin-block: 1.5rem 1rem;
+    font-size: var(--text-h1);
+    font-weight: 200;
+  }
+
+  .guide > h2,
+  .guide > section > h2 {
+    margin-block: 3rem 1rem;
+    padding-bottom: 0.25rem;
+    border-bottom: 1px solid var(--border);
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  .guide > p {
+    margin-bottom: 1rem;
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+    gap: 1rem;
+    font: 400 0.8rem/1.5 var(--font-sans);
+  }
+
+  .swatches span {
+    display: block;
+    height: 3rem;
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius);
+  }
+</style>

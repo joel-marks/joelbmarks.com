@@ -1,0 +1,62 @@
+---
+/**
+ * Theme tags for <head>. Place it before any stylesheet or other script.
+ *
+ * Always writes `theme-color` for each mode. Writes the inline script only
+ * when a reader can change something.
+ */
+import type { PresetId, SiteThemeSettings } from './presets';
+import { presetModes } from './presets';
+import { readTokens } from './tokens';
+import headScript from './head-script.js?raw';
+
+interface Props {
+  settings: SiteThemeSettings;
+}
+
+const { preset, mode } = Astro.props.settings;
+const adjustable = preset.policy === 'adjustable' || mode.policy === 'adjustable';
+
+const sources = import.meta.glob<string>('./presets/*.css', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+
+const pageColours = (id: PresetId) =>
+  Object.fromEntries(
+    presetModes(id).map((m) => [m, readTokens(sources[`./presets/${id}.css`]!, m)['bg']!]),
+  );
+
+const themeColour = (m: 'light' | 'dark') => {
+  const colours = pageColours(preset.default);
+  return colours[mode.default === 'system' ? m : mode.default] ?? Object.values(colours)[0];
+};
+
+const reachable = preset.policy === 'adjustable' ? preset.options : [preset.default];
+const config = {
+  preset: {
+    key: preset.policy === 'adjustable' && 'theme-preset',
+    options: preset.options,
+    fallback: preset.default,
+  },
+  mode: {
+    key: mode.policy === 'adjustable' && 'theme-mode',
+    options: mode.options,
+    fallback: mode.default,
+  },
+  themeColours: Object.fromEntries(reachable.map((id) => [id, pageColours(id)])),
+};
+---
+
+{
+  (['light', 'dark'] as const).map((m) => (
+    <meta
+      name="theme-color"
+      content={themeColour(m)}
+      media={`(prefers-color-scheme: ${m})`}
+      data-mode={m}
+    />
+  ))
+}
+{adjustable && <script is:inline data-config={JSON.stringify(config)} set:html={headScript} />}

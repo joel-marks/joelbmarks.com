@@ -1,0 +1,75 @@
+/*
+ * High Contrast: Light and Dark.
+ *
+ * Values from @primer/primitives 11.10.1 (MIT, GitHub Inc.):
+ * light-high-contrast, dark-high-contrast.
+ */
+[data-theme='high-contrast'] {
+  /* Primitives: private to this file. */
+  --_light-canvas: #ffffff;
+  --_light-canvas-muted: #e6eaef;
+  --_light-text: #010409;
+  --_light-text-muted: #454c54;
+  --_light-link: #023b95;
+  --_light-border: #454c54;
+  --_light-border-table: #454c54;
+  --_light-border-strong: #454c54;
+  --_light-accent: #0349b4;
+  --_light-on-accent: #ffffff;
+  --_light-info-bg: #dff7ff;
+  --_light-green: #04591f;
+  --_light-green-bg: #d2fedb;
+  --_light-yellow: #603700;
+  --_light-yellow-bg: #fcf7be;
+  --_light-red: #960d1e;
+  --_light-red-bg: #fff0ee;
+  --_dark-canvas: #010409;
+  --_dark-canvas-muted: #151b23;
+  --_dark-text: #ffffff;
+  --_dark-text-muted: #b7bdc8;
+  --_dark-link: #74b9ff;
+  --_dark-border: #b7bdc8;
+  --_dark-border-table: #b7bdc8;
+  --_dark-border-strong: #b7bdc8;
+  --_dark-accent: #409eff; /* was #194fb1 */
+  --_dark-on-accent: #010409; /* was #ffffff */
+  --_dark-info-bg: #5cacff1a;
+  --_dark-green: #2bd853;
+  --_dark-green-bg: #0ac74026;
+  --_dark-yellow: #f0b72f;
+  --_dark-yellow-bg: #edaa2726;
+  --_dark-red: #ff9492;
+  --_dark-red-bg: #ff80801a;
+
+  /* Semantic tokens. */
+  --bg: light-dark(var(--_light-canvas), var(--_dark-canvas));
+  --surface: light-dark(var(--_light-canvas-muted), var(--_dark-canvas-muted));
+  --fg: light-dark(var(--_light-text), var(--_dark-text));
+  --heading: light-dark(var(--_light-text), var(--_dark-text));
+  --muted: light-dark(var(--_light-text-muted), var(--_dark-text-muted));
+  --accent: light-dark(var(--_light-accent), var(--_dark-accent));
+  --accent-text: light-dark(var(--_light-link), var(--_dark-link));
+  --on-accent: light-dark(var(--_light-on-accent), var(--_dark-on-accent));
+  --border: light-dark(var(--_light-border), var(--_dark-border));
+  --border-control: light-dark(var(--_light-border-strong), var(--_dark-border-strong));
+  --table-border: light-dark(var(--_light-border-table), var(--_dark-border-table));
+  --focus: light-dark(var(--_light-link), var(--_dark-link));
+  --code-bg: light-dark(var(--_light-canvas-muted), var(--_dark-canvas-muted));
+  --code-fg: light-dark(var(--_light-text), var(--_dark-text));
+  --code-border: light-dark(var(--_light-border), var(--_dark-border));
+  --success: light-dark(var(--_light-green), var(--_dark-green));
+  --callout-note: light-dark(var(--_light-text-muted), var(--_dark-text-muted));
+  --callout-note-bg: light-dark(var(--_light-canvas-muted), var(--_dark-canvas-muted));
+  --callout-info: light-dark(var(--_light-link), var(--_dark-link));
+  --callout-info-bg: light-dark(var(--_light-info-bg), var(--_dark-info-bg));
+  --callout-tip: light-dark(var(--_light-green), var(--_dark-green));
+  --callout-tip-bg: light-dark(var(--_light-green-bg), var(--_dark-green-bg));
+  --callout-warning: light-dark(var(--_light-yellow), var(--_dark-yellow));
+  --callout-warning-bg: light-dark(var(--_light-yellow-bg), var(--_dark-yellow-bg));
+  --callout-danger: light-dark(var(--_light-red), var(--_dark-red));
+  --callout-danger-bg: light-dark(var(--_light-red-bg), var(--_dark-red-bg));
+}
+
+[data-theme='high-contrast'] .astro-code span {
+  color: light-dark(var(--shiki-github-light-high-contrast), var(--shiki-github-dark-high-contrast));
+}

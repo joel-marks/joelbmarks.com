@@ -1,0 +1,155 @@
+# Phase 2 plan: joelbmarks.com, Hugo to Astro
+
+**Status:** approved by Joel on 2026-12-18, with the amendments folded in below. The binding rules are in `CLAUDE.md`. Build work starts at Phase 3, on Joel's go-ahead.
+
+## Accepted changes to the original brief
+
+1. **Heading anchors.** Astro 7 renders Markdown with Sätteri, which does not run rehype plugins. A small local Sätteri plugin replaces `rehype-autolink-headings`. Astro adds heading IDs after user plugins, so the config must register its heading-ID plugin before ours.
+2. **Dark accent `#b5743f` fails WCAG AA as text:** 4.40:1 on the page, 3.56 on cards, 3.08 on code (AA needs 4.5). Keep it for borders, rules and diagram lines, and add an `accent-text` token, `#cc8d58`, for links (5.97 on the page, 4.84 on cards). Inline code uses `fg`.
+3. **Mermaid: pin 12.4.1, not 13.0.0.** Version 13 came out on 16 December 2026, changes the API and moves the hand-drawn look into a separate plugin. Upgrading is a separate future task.
+4. **Contrast check: WCAG only.** The `apca-w3` package has a "Limited W3 License", which doesn't fit your open-source-only rule. WCAG maths is a few lines of our own code.
+5. **Monokai is dark only.** Shiki's `monokai` theme is MIT. The official light variants belong to Monokai Pro, which is proprietary, so we take nothing from it.
+6. **GitHub presets.** Two presets cover your three themes: "GitHub" (Light and Dark) and "GitHub Dimmed" (Light and Dimmed). Light/dark/system then works in both.
+
+## 1. Target repo structure
+
+- `astro.config.mjs`, `package.json`, `package-lock.json`, `tsconfig.json`, `.github/workflows/deploy.yml`
+- `public/`: `CNAME`, `robots.txt`, favicons
+- `src/content.config.ts`; `src/content/{pages,papers,demos}/*.mdx`
+- `src/data/site.ts`: site name, nav, social links, theme settings
+- `src/layouts/`: `BaseLayout`, `PageLayout`, `PaperLayout`
+- `src/components/{chrome,content,paper,form,seo}/`
+- `src/theming/`: self-contained module (section 4)
+- `src/lib/`: `published.ts` (date filter), `headings.ts` (contents tree), `heading-anchors.ts`
+- `src/styles/`: `global.css`, `prose.css`, `print.css`, `contact-form.css`
+- `src/pages/`: `index`, `about`, `contact`, `privacy`, `404`, `papers/index`, `papers/[slug]`, `demos/index`, `demos/[slug]`, `rss.xml.ts`
+- `src/styleguide/`: the dev-only page, added as a route by a small integration only under `astro dev`, so production never contains it
+- `scripts/`: `check-contrast.mjs`, `render-assets.mjs` (PDFs and OG image)
+
+## 2. Content model
+
+- **`pages`** (home, about, contact, privacy, papers intro, demos intro): `title`, `description`, optional `heading`, `noindex` (default false).
+- **`papers`**: `title`, `subtitle`, `description`, optional `summary`, `author` (default Joel B. Marks), `published`, optional `updated`, `version`.
+- **`demos`**: `title`, `description`, optional `summary`, `published`, optional `updated`.
+- `description` is required, 1–155 characters, so a missing or overlong one fails the build. Cards show `summary`, or `description` if there is none.
+- Field mapping: `date` → `published`; `lastmod` → `updated`; `robotsNoIndex` and `sitemap.disable` → `noindex`; `menu.main` → nav list in `site.ts`.
+- Dropped: `url` (the file path decides it) and `draft` (the date decides it).
+- `published.ts` is the only way pages, lists and RSS read papers and demos. Future-dated entries show in dev and are left out of production, so they get no page, PDF, feed item or sitemap entry.
+
+## 3. Components
+
+**Old feature → new component**
+- Button → `Button` (default and small, optional icon, new-tab option); info box → `Callout` (five variants); spacer → removed, spacing comes from CSS
+- Contact form → `ContactForm` and `FormField`; list cards → `EntryCard`; icons → `phosphor-astro`
+- Paper sheet → `PaperLayout`, `PaperMeta`, `PdfLink`; contents list → `TableOfContents` (rail from 1536px, drawer below, scroll-spy)
+- Mermaid fences → the same fence inside a `<Diagram>` component with a text alternative. Its script ships only where it is used.
+- Copy button → `CopyCode`; theme toggle → `ThemeSettings`; head tags → `Seo` and `JsonLd`; header and footer → `SiteHeader`, `SiteFooter` (the footer also links Contact and Privacy)
+
+**Reused from `ss_refindyourway` and `ss_homepage`**
+- `StickyHeader`: keep the measured header height for anchor offsets; drop the contact bar and its hide-on-scroll logic. This makes your header sticky, which it isn't today.
+- `BackToTop`: keep the behaviour, reduced-motion handling and focus return; swap the CSS-drawn arrow for a Phosphor icon.
+- `ContactForm`, `FormField`, `osf.css`: reuse nearly whole, with visible labels and your two fields (email, message).
+- `clamp()` type scale and `--measure-reading` (65–68ch): keep the method, refit to your sizes (body 18px, H1 up to 44px).
+- Pill `Button`: keep the link/button logic; shape becomes a radius token, set to your current 8px.
+- Also worth taking: `MobileNav`, the skip link and the base deploy workflow.
+
+## 4. Theming system (`src/theming/`)
+
+- **Tiers.** Primitives are raw colours, private to each preset file. Semantic tokens: `bg`, `surface`, `fg`, `heading`, `muted`, `accent`, `accent-text`, `on-accent`, `border`, `table-border`, `focus`, plus `code-*` and `callout-*`. Component tokens, such as `--button-bg`, point only at semantic ones.
+- **Tailwind.** `--color-*: initial` removes the default palette, then `@theme inline` exposes semantic tokens only. A check fails on raw hex outside `presets/`.
+- **Presets at launch.**
+  - Paper (default): light and dark.
+  - GitHub: light and dark.
+  - GitHub Dimmed: GitHub Light in light mode, Dimmed in dark mode.
+  - Monokai: dark only.
+  - Monokai Dimmed (added in Phase 4): dark only. From VS Code's `theme-monokai-dimmed`, which is MIT.
+  - High Contrast: light and dark, from the `light-high-contrast` and `dark-high-contrast` themes in `@primer/primitives`. Its text and accent pairs all measure at least 7:1 on page and card backgrounds.
+- **Preset files.** One CSS file each under `[data-theme="…"]`, with values written as `light-dark(light, dark)`. Paper light is today's cream palette; Paper dark is today's dark palette plus the new `accent-text`.
+- **Mode.** `data-mode="light|dark"` sets `color-scheme`; no attribute means system. System mode therefore works without JavaScript.
+- **No flash.** A small inline head script applies the stored preset and mode before first paint. Stored values are checked against the allowed list.
+- **Settings.** Preset and mode each have a default value, a list of allowed options, and a policy of `locked` or `adjustable`. A locked setting renders no control. If both are locked, the site ships no panel, head script or storage, which suits Tony Reeves' site.
+- **Panel.** `<theme-settings>`: labelled radio groups, full keyboard support, and a "Reset and clear" button that deletes the stored values.
+- **Single-mode presets.** Monokai and Monokai Dimmed always render dark. The mode control is disabled with the note "Monokai is dark only" or "Monokai Dimmed is dark only", and the reader's saved mode returns when they leave the preset.
+- **Code colours.** Shiki supports any number of themes through CSS variables. Set `defaultColor: false` and let each preset select its own pair. Pairs (light / dark):
+  - Paper: `gruvbox-light-paper` / `catppuccin-macchiato`. The first is Gruvbox Light Medium (MIT) with ten colours darkened to reach 4.5:1, vendored in `src/theming/shiki/`.
+  - GitHub: `github-light` / `github-dark`
+  - GitHub Dimmed: `github-light` / `github-dark-dimmed`
+  - Monokai: `monokai`
+  - Monokai Dimmed: `monokai-dimmed`. Shiki does not bundle it, so the theme file is vendored in `src/theming/shiki/`.
+  - High Contrast: `github-light-high-contrast` / `github-dark-high-contrast`
+- **Diagrams.** Colours are resolved from semantic tokens through a hidden element, because `light-dark()` values can't be read directly. Diagrams redraw on preset, mode or system change.
+- **Contrast gate.** Every preset and mode: text pairs need 4.5:1; focus rings, icons and control borders need 3:1. Any failure stops the build. Table borders need 2:1, our own rule, so the grid can be seen. Syntax colours must reach 4.5:1 in Paper, light and dark. In the other presets they are reported but don't fail it, because several published themes have low-contrast comments.
+- **Known fixes for the gate.** Light callout titles for tip (3.08) and warning (2.98), GitHub Dimmed's link blue (4.33), and Monokai's grey (3.03) each need a small adjustment.
+
+## 5. Build pipeline
+
+- `npm ci` → `astro check` → contrast check → `astro build` → `render-assets.mjs` → upload → deploy.
+- `render-assets.mjs` serves `dist/` locally and drives Playwright. It finds papers by reading `dist/papers/*/`.
+- **PDFs:** force Paper and light before load, emulate print, wait for fonts, then wait until every `<diagram-view>` reports done. One failed diagram fails the build. Output: `dist/papers/<slug>.pdf`, A4, 2cm margins.
+- **OG image:** top of the home page at 1200×630, Paper light, saved as `dist/og.png`.
+- **Triggers:** push to `main`, manual run, daily at 05:17 UTC. Pull requests run everything except deploy.
+- **Schedule limits:** GitHub runs schedules only from the default branch, so this starts after merge. It also disables them in public repos after 60 days without activity; you would re-enable it in the Actions tab.
+- **Sitemap and RSS:** `robots.txt` points to `/sitemap-index.xml`. `noindex` pages are filtered out; Contact and Privacy are indexed. `/rss.xml` carries papers and demos only.
+- **SEO:** canonical URLs, OG and Twitter tags, `lang="en-GB"`, a `theme-color` for each mode, and JSON-LD as you decided.
+
+## 6. Approved copy
+
+- **Home (148):** Fixed-scope AI audits for NGOs, charities and B Corps: a mapped publishing pipeline, a risk register and a draft policy your board can stand behind.
+- **About (132):** Joel B. Marks helps values-led organisations govern AI in editorial and communications work. London-based, UK-wide and remote-first.
+- **Papers (120):** Original frameworks by Joel B. Marks on responsible AI adoption and organisational change, for values-led organisations.
+- **Capability-First Framework (142):** A capability-first framework for responsible AI adoption: start from the AI skills your staff already have, then build governance around them.
+- **Demos (107):** Original work made using AI by Joel B. Marks, with notes on how each project was planned, built and tested.
+- **SVG Landscape (141):** A one-page web app that draws procedural 2D landscapes in the browser and exports them as vector files. Built to test an AI-assisted process.
+- **Contact (114):** Send Joel B. Marks a message about an Editorial AI Standards Review or AI governance for your communications team.
+- **404 description (47):** This page could not be found on joelbmarks.com.
+- **404 page:** heading "Page not found"; text "The page you were looking for isn't here. It may have moved, or the address may be mistyped."; button "Back to the home page"; second link "Read the papers".
+- **Privacy (127):** What joelbmarks.com stores in your browser, what happens when you use the contact form, and how to clear your display settings.
+
+## 7. Verification results
+
+- **Astro, confirmed:** 7.5.2, needs Node 22.23.4 or later (npm registry).
+- **Node, decided in Phase 4:** the repo pins Node 26 (`.nvmrc` and `engines`), the version everything is tested on. Astro also supports 22.x, but this repo is untested there.
+- **URL defaults, confirmed:** `build.format: 'directory'` and `trailingSlash: 'ignore'` produce your `/about/` style URLs. GitHub Pages already redirects `/papers` with a 301 (package source, [config reference](https://docs.astro.build/en/reference/configuration-reference/), live site).
+- **Fonts API, confirmed:** stable top-level `fonts` setting plus the `<Font />` component; files are served from your own domain ([fonts guide](https://docs.astro.build/en/guides/fonts/)).
+- **Markdown, changed:** Sätteri is the default, with GFM and smart quotes on. Version 7 also strips some whitespace between inline elements, so I will check the text for joined words ([v7 upgrade guide](https://docs.astro.build/en/guides/upgrade-to/v7/)).
+- **Sitemap, confirmed:** 3.7.8 writes `sitemap-index.xml` and `sitemap-0.xml`, so the old `/sitemap.xml` goes (package source). **RSS:** 4.0.20 has no default path; we define `/rss.xml`.
+- **`@primer/primitives`, confirmed:** 11.10.1, MIT, includes light, dark, dimmed and both high-contrast themes.
+- **Monokai, partly confirmed:** Shiki's version is MIT; [Monokai Pro's licence](https://monokai.pro/license) forbids redistribution. Formal terms for the original 2006 colours and any trademark on the name: unverifiable.
+- **Monokai Dimmed, confirmed:** the `microsoft/vscode` repo's `LICENSE.txt` is MIT, Copyright (c) 2015 - present Microsoft Corporation. The theme file was taken at commit `f93fdeb`. Shiki 4.6.1 has no such theme.
+- **Phosphor, confirmed:** `phosphor-astro` 2.1.0, MIT, includes LinkedIn and GitHub logos. Last released July 2024, but it is plain SVG components.
+- **Shiki switching, confirmed:** [multiple themes guide](https://shiki.style/guide/dual-themes), and Astro passes the needed options through.
+- **Turnstile cookies, mostly confirmed:** by default it issues a token and no `cf_clearance` cookie; that cookie needs pre-clearance, which is off by default ([Cloudflare](https://developers.cloudflare.com/cloudflare-challenges/concepts/clearance/)). `osf.js` sets no cookies or local storage itself. Your OpenSendForm widget's own setting is unverifiable from here; I will check the live page in Phase 5.
+- **PECR, changed:** you don't need to argue "strictly necessary". Since 5 February 2026 there is a specific exception for adapting a site's appearance to a user's preferences. It requires clear information and a simple, free way to object ([Data (Use and Access) Act 2025, Schedule 12](https://www.legislation.gov.uk/ukpga/2025/18/schedule/12)). No banner is needed; the reset button and a short notice are meant to cover both. The ICO's own page blocked my request, so I relied on the Act. This is my reading, not legal advice.
+- **GitHub URL, confirmed:** `github.com/joel-marks` exists and is the account that owns this repo.
+
+## 8. Build phases
+
+Each phase ends with a PR comment and stops for your review.
+
+- **Phase 3, foundation and theming (Opus 5.5).** Scaffold, fonts, tokens, presets, settings panel, contrast gate.
+  - Accept when: every preset and mode passes the gate; no flash on reload; system mode works with JavaScript off; a fully locked config ships no theming JavaScript.
+- **Phase 4, layouts and components (Opus 5.5, for design judgement on visual parity).** Header, footer, prose, cards, callouts, paper layout, form, styleguide.
+  - Accept when: the styleguide shows every component in every preset; pages match `_legacy/_rendered/` at 390, 768, 1440 and 1600px apart from agreed changes; keyboard use works throughout; `/styleguide/` is absent from `dist/`.
+- **Phase 5, content, pages and SEO (Sonnet 5.5).** Move content, apply approved copy, remove the struck-through sentence, add RSS, sitemap, JSON-LD and 404. Link Contact in the footer and make it indexable. Draft the `/privacy/` text for Joel's approval.
+  - Accept when: a text comparison with the old pages shows only approved differences; a missing description fails the build; Joel has approved the privacy text; a future-dated test paper appears nowhere; no Hugo or PaperMod names remain in `src/`.
+- **Phase 6, diagrams, PDFs, OG image and workflow (Opus 5.5).** Draft the text alternatives for both diagrams for Joel's approval.
+  - Accept when: both diagrams redraw in every preset; Joel has approved both text alternatives; Mermaid loads only on the paper; the PDF contains both diagrams; breaking one diagram fails the build; PR builds pass without deploying.
+- **Phase 7, final checks and cutover (Opus 5.5).**
+  - Accept when: no broken links; no accessibility errors from axe; no third-party requests except on `/contact/`.
+
+**Cutover checklist**
+1. Delete `_legacy/`, including its leftover submodule link, and tidy `CLAUDE.md`.
+2. Confirm Pages source is GitHub Actions and the domain is `joelbmarks.com` with HTTPS (all true today).
+3. Joel approves in chat. **Squash-merge** PR #1 with a clean message, so the branch's own commit messages (including the garbled one on `eed8cd3`) never reach `main`.
+4. Check live pages, the PDF, feed, sitemap, 404 and a real contact message.
+5. Run the scheduled workflow once by hand. Joel resubmits `/sitemap-index.xml` in Search Console.
+6. Note the 60-day limit: GitHub disables scheduled workflows in a public repo after 60 days without repository activity. Before relying on a future publish date, check the Actions tab and re-enable the workflow if needed.
+7. Rollback if needed: revert the merge; the `hugo-final` tag keeps the old site.
+
+**Accepted visible change:** papers currently use system serif fonts (Iowan or Palatino) for headings and text. The locked fonts change them to Inter headings and Source Serif 4 body.
+
+## 9. Open questions
+
+None block Phase 3. Joel's approval is still needed for:
+- the `/privacy/` text (Phase 5)
+- the diagram text alternatives (Phase 6)

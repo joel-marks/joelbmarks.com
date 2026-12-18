@@ -1,0 +1,22 @@
+---
+import { render } from 'astro:content';
+import type { GetStaticPaths } from 'astro';
+import JsonLd from '../../components/seo/JsonLd.astro';
+import PaperLayout from '../../layouts/PaperLayout.astro';
+import { getPublished } from '../../lib/published';
+import { scholarlyArticle } from '../../lib/schema';
+
+export const getStaticPaths = (async () => {
+  const papers = await getPublished('papers');
+  return papers.map((paper) => ({ params: { slug: paper.id }, props: { paper } }));
+}) satisfies GetStaticPaths;
+
+const { paper } = Astro.props;
+const { Content, headings } = await render(paper);
+const { description, ...data } = paper.data;
+---
+
+<PaperLayout {...data} description={description} headings={headings} slug={paper.id}>
+  <JsonLd slot="head" data={scholarlyArticle(paper.data, Astro.url, Astro.site!)} />
+  <Content />
+</PaperLayout>

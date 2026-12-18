@@ -1,0 +1,58 @@
+/*
+ * What OpenSendForm's script adds to the contact form.
+ *
+ * Its own styles arrive later and unlayered, so these rules win on
+ * specificity. Turnstile itself is an iframe and cannot be styled.
+ */
+.contact-form {
+  --osf-radius: var(--radius);
+  --osf-accent: var(--accent);
+  --osf-on-accent: var(--on-accent);
+  --osf-surface: var(--surface);
+  --osf-border: var(--border);
+  --osf-error: var(--callout-danger);
+  --osf-overlay-bg: color-mix(in srgb, var(--bg) 94%, transparent);
+
+  .osf-cf {
+    margin: 0 0 1.15rem;
+  }
+
+  .osf-form-error,
+  .osf-field-error {
+    margin: 0;
+    font: 400 0.85rem/1.5 var(--font-sans);
+  }
+
+  .osf-form-error {
+    padding: 0.6rem 0.8rem;
+  }
+
+  .osf-invalid {
+    border-color: var(--osf-error);
+    outline-color: var(--osf-error);
+  }
+
+  .osf-dialog,
+  .osf-submitted {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--fg);
+    font-family: var(--font-sans);
+  }
+
+  .osf-dialog h2,
+  .osf-submitted h2 {
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  .osf-btn {
+    padding: 0.625rem 1.125rem;
+    border: 1px solid var(--accent);
+    font: 500 0.95rem/1.2 var(--font-sans);
+  }
+
+  .osf-btn:hover {
+    border-color: var(--button-border-hover);
+  }
+}
