@@ -12,7 +12,14 @@ interface Props extends ComponentProps<typeof PaperSheet> {
 const { description, ...paper } = Astro.props;
 ---
 
-<BaseLayout title={paper.title} description={description}>
+<BaseLayout
+  title={paper.title}
+  description={description}
+  type="article"
+  published={paper.published}
+  updated={paper.updated}
+>
+  <slot name="head" slot="head" />
   <ContentsToggle slot="header-actions" />
   <PaperSheet {...paper}><slot /></PaperSheet>
 </BaseLayout>

@@ -1,0 +1,11 @@
+---
+/** Structured data for search engines. Build the object with src/lib/schema.ts. */
+interface Props {
+  data: Record<string, unknown>;
+}
+
+// `<` is escaped so text can never close the script tag.
+const json = JSON.stringify(Astro.props.data).replace(/</g, '\\u003c');
+---
+
+<script type="application/ld+json" set:html={json} />

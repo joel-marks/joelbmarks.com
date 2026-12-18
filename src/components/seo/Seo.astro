@@ -1,0 +1,46 @@
+---
+/**
+ * Search and sharing tags for <head>: description, robots, canonical URL, and
+ * Open Graph and Twitter cards. Colours for the browser bar are written by
+ * ThemeHead. /og.png is made after the build.
+ */
+import { SITE_LANG, SITE_NAME } from '../../data/site';
+
+interface Props {
+  /** The document title, as shown in a tab or search result. */
+  title: string;
+  description: string;
+  type?: 'website' | 'article';
+  /** Asks search engines to leave the page out. */
+  noindex?: boolean;
+  /** Articles only. */
+  published?: Date;
+  updated?: Date;
+}
+
+const { title, description, type = 'website', noindex = false, published, updated } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const image = new URL('/og.png', Astro.site);
+---
+
+<meta name="description" content={description} />
+{noindex && <meta name="robots" content="noindex" />}
+<link rel="canonical" href={canonical} />
+
+<meta property="og:site_name" content={SITE_NAME} />
+<meta property="og:locale" content={SITE_LANG.replace('-', '_')} />
+<meta property="og:type" content={type} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={image} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={SITE_NAME} />
+{type === 'article' && published && <meta property="article:published_time" content={published.toISOString()} />}
+{type === 'article' && updated && <meta property="article:modified_time" content={updated.toISOString()} />}
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={image} />

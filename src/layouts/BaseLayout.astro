@@ -2,6 +2,7 @@
 /** The shell every page shares: head, skip link, header, main and footer. */
 import { Font } from 'astro:assets';
 import '../styles/global.css';
+import Seo from '../components/seo/Seo.astro';
 import BackToTop from '../components/chrome/BackToTop.astro';
 import SiteFooter from '../components/chrome/SiteFooter.astro';
 import SiteHeader from '../components/chrome/SiteHeader.astro';
@@ -13,9 +14,14 @@ interface Props {
   /** Left out on the home page, whose title is the site name alone. */
   title?: string;
   description: string;
+  type?: 'website' | 'article';
+  noindex?: boolean;
+  published?: Date;
+  updated?: Date;
 }
 
-const { title, description } = Astro.props;
+const { title, description, ...seo } = Astro.props;
+const documentTitle = title ? `${title} | ${SITE_NAME}` : SITE_NAME;
 ---
 
 <!doctype html>
@@ -24,8 +30,9 @@ const { title, description } = Astro.props;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <ThemeHead settings={themeSettings} />
-    <title>{title ? `${title} | ${SITE_NAME}` : SITE_NAME}</title>
-    <meta name="description" content={description} />
+    <title>{documentTitle}</title>
+    <Seo title={documentTitle} description={description} {...seo} />
+    <slot name="head" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <Font cssVariable="--font-raleway" />
     <Font cssVariable="--font-inter" preload />

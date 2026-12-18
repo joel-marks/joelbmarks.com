@@ -8,12 +8,14 @@ interface Props {
   /** The page's h1, when it differs from `title`. */
   heading?: string;
   description: string;
+  noindex?: boolean;
 }
 
-const { title, heading = title, description } = Astro.props;
+const { title, heading = title, description, noindex } = Astro.props;
 ---
 
-<BaseLayout title={title} description={description}>
+<BaseLayout title={title} description={description} noindex={noindex}>
+  <slot name="head" slot="head" />
   <div class="mx-auto max-w-main">
     <h1 class="mt-6 mb-7 text-h1 font-extralight">{heading}</h1>
     <Prose><slot /></Prose>
