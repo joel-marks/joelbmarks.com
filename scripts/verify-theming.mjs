@@ -32,7 +32,11 @@ const tokens = (id, mode) =>
 const toRgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 const cssRgb = (hex) => `rgb(${toRgb(hex).join(', ')})`;
 
-/** `?late` moves the head script to the end of <body>: the control for the flash test. */
+/**
+ * `?slow` holds back the end of the page, as a slow connection would, so the
+ * browser paints before it arrives. `?late` also moves the head script there:
+ * the control for the flash test.
+ */
 const server = createServer((request, response) => {
   const url = new URL(request.url, 'http://localhost');
   const path = url.pathname.endsWith('/') ? `${url.pathname}index.html` : url.pathname;
@@ -44,7 +48,14 @@ const server = createServer((request, response) => {
       body = html.replace(script, '').replace('</body>', () => `${html.match(script)[0]}</body>`);
     }
     response.writeHead(200, { 'content-type': types[extname(path)] ?? 'application/octet-stream' });
-    response.end(body);
+    if (url.searchParams.has('slow')) {
+      const html = body.toString();
+      const end = html.indexOf('</main>');
+      response.write(html.slice(0, end));
+      setTimeout(() => response.end(html.slice(end)), 1500);
+    } else {
+      response.end(body);
+    }
   } catch {
     response.writeHead(404).end();
   }
@@ -66,7 +77,7 @@ const background = (page) =>
   page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
 
 /** Reloads on a slow connection and CPU, and returns every page colour that was painted. */
-async function paintedColours(id, mode, query = '') {
+async function paintedColours(id, mode, query = '?slow') {
   // The system setting is the opposite of the stored mode, so a flash would show.
   const { context, page } = await open(
     { colorScheme: mode === 'light' ? 'dark' : 'light' },
@@ -114,7 +125,7 @@ for (let i = 0; i < combinations.length; i += 3) {
 }
 {
   const expected = toRgb(tokens('monokai', 'dark').bg);
-  const wrong = (await paintedColours('monokai', 'dark', '?late')).filter((p) => !near(p, expected));
+  const wrong = (await paintedColours('monokai', 'dark', '?slow&late')).filter((p) => !near(p, expected));
   report(wrong.length > 0, 'flash test control', `late script gives ${wrong.length} wrong frames, so a flash is detectable`);
 }
 
