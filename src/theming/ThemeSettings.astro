@@ -1,0 +1,164 @@
+---
+/**
+ * The reader's display settings: a button that opens a panel of radio groups.
+ *
+ * Locked settings render no group. If everything is locked, nothing renders.
+ * Without JavaScript the element stays hidden, because it could do nothing.
+ */
+import Palette from 'phosphor-astro/Palette.astro';
+import type { SiteThemeSettings } from './presets';
+import { modeLabels, presetModes, presets } from './presets';
+
+interface Props {
+  settings: SiteThemeSettings;
+}
+
+const { preset, mode } = Astro.props.settings;
+const showPreset = preset.policy === 'adjustable';
+const showMode = mode.policy === 'adjustable';
+---
+
+{
+  (showPreset || showMode) && (
+    <theme-settings>
+      <button type="button" class="trigger" popovertarget="theme-panel">
+        <Palette width="20" height="20" aria-hidden="true" />
+        Display settings
+      </button>
+
+      <div id="theme-panel" class="panel" popover role="dialog" aria-label="Display settings">
+        {showPreset && (
+          <fieldset data-setting="preset">
+            <legend>Theme</legend>
+            {preset.options.map((id) => {
+              const modes = presetModes(id);
+              return (
+                <label>
+                  <input
+                    type="radio"
+                    name="theme-preset"
+                    value={id}
+                    data-only-mode={modes.length === 1 ? modes[0] : undefined}
+                  />
+                  {presets[id].label}
+                </label>
+              );
+            })}
+          </fieldset>
+        )}
+
+        {showMode && (
+          <fieldset data-setting="mode">
+            <legend>Mode</legend>
+            {mode.options.map((id) => (
+              <label>
+                <input type="radio" name="theme-mode" value={id} />
+                {modeLabels[id]}
+              </label>
+            ))}
+          </fieldset>
+        )}
+
+        {showMode && <p class="note" role="status" />}
+        <p class="note">Your choices are saved in this browser only.</p>
+        <button type="button" class="reset" data-reset>
+          Reset and clear
+        </button>
+      </div>
+      {/* Inside the condition, so a locked site ships neither. */}
+      <style is:inline>
+        theme-settings {
+          &:not(:defined) {
+            display: none;
+          }
+
+          .trigger,
+          .reset {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45em;
+            padding: 0.6rem 1.1rem;
+            border: 1px solid var(--button-border);
+            border-radius: var(--radius);
+            background: var(--button-bg);
+            color: var(--button-fg);
+            font: 500 0.95rem/1.2 var(--font-sans);
+            cursor: pointer;
+          }
+
+          .trigger:hover,
+          .reset:hover {
+            border-color: var(--button-border-hover);
+          }
+
+          .panel {
+            position: fixed;
+            inset: 1rem 1rem auto auto;
+            width: min(18rem, calc(100vw - 2rem));
+            max-height: calc(100dvh - 2rem);
+            margin: 0;
+            padding: 1.25rem;
+            overflow-y: auto;
+            border: 1px solid var(--panel-border);
+            border-radius: var(--radius);
+            background: var(--panel-bg);
+            color: var(--panel-fg);
+            font: 400 0.95rem/1.5 var(--font-sans);
+          }
+
+          fieldset {
+            margin: 0 0 1rem;
+            padding: 0;
+            border: 0;
+          }
+
+          legend {
+            padding: 0;
+            color: var(--heading);
+            font-weight: 600;
+          }
+
+          label {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.25rem 0;
+            cursor: pointer;
+          }
+
+          fieldset:disabled label {
+            color: var(--muted);
+            cursor: not-allowed;
+          }
+
+          input {
+            width: 1.1rem;
+            height: 1.1rem;
+            margin: 0;
+            accent-color: var(--accent);
+          }
+
+          .note {
+            margin: 0 0 0.75rem;
+            color: var(--muted);
+            font-size: 0.85rem;
+          }
+
+          .note:empty {
+            display: none;
+          }
+
+          @media (prefers-reduced-motion: no-preference) {
+            .trigger,
+            .reset {
+              transition: border-color 0.2s ease;
+            }
+          }
+        }
+      </style>
+      <script>
+        import './theme-settings';
+      </script>
+    </theme-settings>
+  )
+}
