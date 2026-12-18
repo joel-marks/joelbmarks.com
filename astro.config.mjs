@@ -1,8 +1,11 @@
 // @ts-check
 import { defineConfig, fontProviders } from 'astro/config';
 import { satteri, satteriHeadingIdsPlugin } from '@astrojs/markdown-satteri';
+import mdx from '@astrojs/mdx';
+import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import { themeSettings } from './src/data/site.ts';
+import { noindexUrls } from './src/lib/noindex.ts';
 import { headingAnchors } from './src/lib/heading-anchors.ts';
 import { taskListLabels } from './src/lib/task-lists.ts';
 import { styleguide } from './src/styleguide/integration.ts';
@@ -45,7 +48,12 @@ export default defineConfig({
     },
   ],
 
-  integrations: [styleguide()],
+  integrations: [
+    mdx(),
+    // Writes /sitemap-index.xml. A page marked `noindex` in its front matter is left out.
+    sitemap({ filter: (page) => !noindexUrls(new URL('./src/content/pages/', import.meta.url)).has(new URL(page).pathname) }),
+    styleguide(),
+  ],
 
   markdown: {
     // Anchors need IDs, and Astro adds its own only after these plugins.
