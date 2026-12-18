@@ -7,7 +7,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { bundledThemes } from 'shiki';
-import { presetIds, presetModes, presets } from '../src/theming/presets.ts';
+import { customCodeThemes, presetIds, presetModes, presets } from '../src/theming/presets.ts';
 import { readTokens } from '../src/theming/tokens.ts';
 
 const TEXT = 4.5;
@@ -26,6 +26,8 @@ const pairs = [
     ]),
   ]),
   ['on-accent', 'accent', TEXT],
+  // Callout buttons: the page colour on the callout colour.
+  ...CALLOUTS.map((name) => ['bg', `callout-${name}`, TEXT]),
   ['fg', 'code-bg', TEXT],
   ['code-fg', 'code-bg', TEXT],
   ['muted', 'code-bg', GRAPHIC],
@@ -56,7 +58,7 @@ function contrast(a, b) {
 
 /** Syntax colours under 4.5:1 on this preset's code background. */
 async function lowSyntaxColours(themeName, codeBg) {
-  const theme = (await bundledThemes[themeName]()).default;
+  const theme = customCodeThemes[themeName] ?? (await bundledThemes[themeName]()).default;
   const colours = (theme.tokenColors ?? theme.settings ?? [])
     .map((rule) => rule.settings?.foreground?.toLowerCase())
     .filter((value) => /^#[\da-f]{6}$/.test(value ?? ''));

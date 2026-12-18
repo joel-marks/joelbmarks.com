@@ -6,6 +6,7 @@
 @import './presets/github.css';
 @import './presets/github-dimmed.css';
 @import './presets/monokai.css';
+@import './presets/monokai-dimmed.css';
 @import './presets/high-contrast.css';
 
 /* Mode picks a side of every light-dark() value. No attribute means system. */

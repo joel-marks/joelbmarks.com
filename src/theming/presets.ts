@@ -1,10 +1,19 @@
-import type { BundledTheme } from 'shiki';
+import type { BundledTheme, ThemeRegistrationRaw } from 'shiki';
 import type { Mode, ResolvedMode, ThemeSettings } from './types.ts';
+import monokaiDimmed from './shiki/monokai-dimmed.json' with { type: 'json' };
+
+/** Code themes that Shiki does not bundle. Sources and licences are in `shiki/`. */
+export const customCodeThemes = {
+  // The file is a VS Code theme. Shiki fills in the `settings` its type asks for.
+  'monokai-dimmed': monokaiDimmed as unknown as ThemeRegistrationRaw,
+};
+
+type CodeTheme = BundledTheme | keyof typeof customCodeThemes;
 
 interface Preset {
   label: string;
   /** Shiki theme for each mode. A missing mode means the preset lacks it. */
-  code: Partial<Record<ResolvedMode, BundledTheme>>;
+  code: Partial<Record<ResolvedMode, CodeTheme>>;
 }
 
 /** Each id has a matching file in `presets/`. */
@@ -24,6 +33,10 @@ export const presets = {
   monokai: {
     label: 'Monokai',
     code: { dark: 'monokai' },
+  },
+  'monokai-dimmed': {
+    label: 'Monokai Dimmed',
+    code: { dark: 'monokai-dimmed' },
   },
   'high-contrast': {
     label: 'High Contrast',
@@ -52,10 +65,14 @@ export function defineThemeSettings(settings: SiteThemeSettings): SiteThemeSetti
 }
 
 /** Shiki `themes` for the presets a site can show, keyed by theme name. */
-export function shikiThemes({ preset }: SiteThemeSettings): Record<string, BundledTheme> {
+export function shikiThemes({
+  preset,
+}: SiteThemeSettings): Record<string, BundledTheme | ThemeRegistrationRaw> {
   const ids = preset.policy === 'locked' ? [preset.default] : preset.options;
-  const names = ids.flatMap((id): BundledTheme[] => Object.values(presets[id].code));
-  return Object.fromEntries(names.map((name) => [name, name]));
+  const names = ids.flatMap((id): CodeTheme[] => Object.values(presets[id].code));
+  return Object.fromEntries(
+    names.map((name) => [name, name in customCodeThemes ? customCodeThemes[name as keyof typeof customCodeThemes] : (name as BundledTheme)]),
+  );
 }
 
 /** Attributes for `<html>`. No `data-mode` means system. */

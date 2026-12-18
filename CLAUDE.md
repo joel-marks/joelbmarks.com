@@ -15,7 +15,7 @@ Full plan: `docs/migration/02-plan.md`. Verification sources are in its section 
 The final repo is idiomatic, standard Astro. Carry over no Hugo structure, naming, workarounds or nomenclature (no "shortcodes", "partials", "params", "sections", PaperMod class names or Hugo-era URL patterns). `_legacy/` is a reference for content and look only.
 
 ### Stack
-- **Build and hosting:** Astro 7 latest stable, static output, GitHub Pages via a GitHub Actions workflow, custom domain joelbmarks.com (`public/CNAME`). npm with a committed lockfile.
+- **Build and hosting:** Astro 7 latest stable, static output, GitHub Pages via a GitHub Actions workflow, custom domain joelbmarks.com (`public/CNAME`). npm with a committed lockfile. Node 26 (`.nvmrc` and `engines`); 22.x is untested.
 - **Licensing:** free and open-source only.
 - **JavaScript:** no framework. Interactivity is small vanilla custom elements that respect `prefers-reduced-motion`.
 - **Styling:** Tailwind v4, CSS-first config, default palette removed. Only semantic tokens are exposed as CSS variables. No raw hex in components.
@@ -47,12 +47,13 @@ The final repo is idiomatic, standard Astro. Carry over no Hugo structure, namin
 ### Theming
 - Self-contained module in `src/theming/`, so it can lift into the shared template later.
 - Three tiers: primitives → semantic tokens → component tokens.
-- Presets at launch: Paper (default, light and dark), GitHub (light and dark), GitHub Dimmed (GitHub Light / Dimmed), Monokai (dark only), High Contrast (light and dark, from `@primer/primitives`).
+- Presets at launch: Paper (default, light and dark), GitHub (light and dark), GitHub Dimmed (GitHub Light / Dimmed), Monokai (dark only), Monokai Dimmed (dark only, from VS Code's MIT theme), High Contrast (light and dark, from `@primer/primitives`).
 - Preset and mode (light/dark/system) switch through `data-` attributes on `<html>`, are stored in localStorage, and are applied by an inline head script so the wrong theme never flashes.
 - Every setting has a default and can be locked or adjustable. Locked settings ship no UI.
 - `#b5743f` is the Paper dark accent for borders, rules and diagram lines only. It fails AA as text, so links use `accent-text` (`#cc8d58`).
 - Contrast gate: WCAG AA over every preset and mode; any failure fails the build. No APCA (the `apca-w3` licence is not open source).
 - Monokai uses Shiki's MIT theme only. Take nothing from Monokai Pro.
+- Monokai Dimmed's code theme is vendored in `src/theming/shiki/` with its licence, because Shiki does not bundle it.
 
 ### Phases
 3 foundation and theming (Opus) → 4 layouts and components (Opus) → 5 content, pages and SEO (Sonnet) → 6 diagrams, PDFs, OG image and workflow (Opus) → 7 final checks and cutover (Opus). Acceptance checks are in section 8 of the plan.

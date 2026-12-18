@@ -62,18 +62,20 @@
   - GitHub: light and dark.
   - GitHub Dimmed: GitHub Light in light mode, Dimmed in dark mode.
   - Monokai: dark only.
+  - Monokai Dimmed (added in Phase 4): dark only. From VS Code's `theme-monokai-dimmed`, which is MIT.
   - High Contrast: light and dark, from the `light-high-contrast` and `dark-high-contrast` themes in `@primer/primitives`. Its text and accent pairs all measure at least 7:1 on page and card backgrounds.
 - **Preset files.** One CSS file each under `[data-theme="…"]`, with values written as `light-dark(light, dark)`. Paper light is today's cream palette; Paper dark is today's dark palette plus the new `accent-text`.
 - **Mode.** `data-mode="light|dark"` sets `color-scheme`; no attribute means system. System mode therefore works without JavaScript.
 - **No flash.** A small inline head script applies the stored preset and mode before first paint. Stored values are checked against the allowed list.
 - **Settings.** Preset and mode each have a default value, a list of allowed options, and a policy of `locked` or `adjustable`. A locked setting renders no control. If both are locked, the site ships no panel, head script or storage, which suits Tony Reeves' site.
 - **Panel.** `<theme-settings>`: labelled radio groups, full keyboard support, and a "Reset and clear" button that deletes the stored values.
-- **Single-mode presets.** Monokai always renders dark. The mode control is disabled with the note "Monokai is dark only", and the reader's saved mode returns when they leave it.
+- **Single-mode presets.** Monokai and Monokai Dimmed always render dark. The mode control is disabled with the note "Monokai is dark only" or "Monokai Dimmed is dark only", and the reader's saved mode returns when they leave the preset.
 - **Code colours.** Shiki supports any number of themes through CSS variables. Set `defaultColor: false` and let each preset select its own pair. Pairs (light / dark):
   - Paper: `gruvbox-light-medium` / `catppuccin-macchiato`
   - GitHub: `github-light` / `github-dark`
   - GitHub Dimmed: `github-light` / `github-dark-dimmed`
   - Monokai: `monokai`
+  - Monokai Dimmed: `monokai-dimmed`. Shiki does not bundle it, so the theme file is vendored in `src/theming/shiki/`.
   - High Contrast: `github-light-high-contrast` / `github-dark-high-contrast`
 - **Diagrams.** Colours are resolved from semantic tokens through a hidden element, because `light-dark()` values can't be read directly. Diagrams redraw on preset, mode or system change.
 - **Contrast gate.** Every preset and mode: text pairs need 4.5:1; focus rings, icons and control borders need 3:1. Any failure stops the build. Shiki's own syntax colours are reported but don't fail it, because several published themes have low-contrast comments.
@@ -106,12 +108,14 @@
 ## 7. Verification results
 
 - **Astro, confirmed:** 7.5.2, needs Node 22.23.4 or later (npm registry).
+- **Node, decided in Phase 4:** the repo pins Node 26 (`.nvmrc` and `engines`), the version everything is tested on. Astro also supports 22.x, but this repo is untested there.
 - **URL defaults, confirmed:** `build.format: 'directory'` and `trailingSlash: 'ignore'` produce your `/about/` style URLs. GitHub Pages already redirects `/papers` with a 301 (package source, [config reference](https://docs.astro.build/en/reference/configuration-reference/), live site).
 - **Fonts API, confirmed:** stable top-level `fonts` setting plus the `<Font />` component; files are served from your own domain ([fonts guide](https://docs.astro.build/en/guides/fonts/)).
 - **Markdown, changed:** Sätteri is the default, with GFM and smart quotes on. Version 7 also strips some whitespace between inline elements, so I will check the text for joined words ([v7 upgrade guide](https://docs.astro.build/en/guides/upgrade-to/v7/)).
 - **Sitemap, confirmed:** 3.7.8 writes `sitemap-index.xml` and `sitemap-0.xml`, so the old `/sitemap.xml` goes (package source). **RSS:** 4.0.20 has no default path; we define `/rss.xml`.
 - **`@primer/primitives`, confirmed:** 11.10.1, MIT, includes light, dark, dimmed and both high-contrast themes.
 - **Monokai, partly confirmed:** Shiki's version is MIT; [Monokai Pro's licence](https://monokai.pro/license) forbids redistribution. Formal terms for the original 2006 colours and any trademark on the name: unverifiable.
+- **Monokai Dimmed, confirmed:** the `microsoft/vscode` repo's `LICENSE.txt` is MIT, Copyright (c) 2015 - present Microsoft Corporation. The theme file was taken at commit `f93fdeb`. Shiki 4.6.1 has no such theme.
 - **Phosphor, confirmed:** `phosphor-astro` 2.1.0, MIT, includes LinkedIn and GitHub logos. Last released July 2024, but it is plain SVG components.
 - **Shiki switching, confirmed:** [multiple themes guide](https://shiki.style/guide/dual-themes), and Astro passes the needed options through.
 - **Turnstile cookies, mostly confirmed:** by default it issues a token and no `cf_clearance` cookie; that cookie needs pre-clearance, which is off by default ([Cloudflare](https://developers.cloudflare.com/cloudflare-challenges/concepts/clearance/)). `osf.js` sets no cookies or local storage itself. Your OpenSendForm widget's own setting is unverifiable from here; I will check the live page in Phase 5.

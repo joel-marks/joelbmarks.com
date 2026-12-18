@@ -171,7 +171,7 @@ await Promise.all([
     report((await state()).theme === 'github', 'arrow keys change preset', JSON.stringify(await state()));
 
     await modes.getByLabel('Light').check();
-    await theme.getByLabel('Monokai').check();
+    await theme.getByLabel('Monokai', { exact: true }).check();
     const inMonokai = {
       disabled: await modes.getByLabel('Light').isDisabled(),
       shown: await modes.getByLabel('Dark').isChecked(),
