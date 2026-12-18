@@ -2,7 +2,8 @@
  * Browser checks for the theming module. Run `npm run build` first.
  *
  * Serves dist/, drives Chromium, and builds a second, fully locked copy of the
- * site in a temporary folder to prove it ships no theming code.
+ * site in a temporary folder to prove it ships no theming code. Code colours are
+ * checked on the styleguide, which only the dev server has.
  */
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
@@ -10,6 +11,7 @@ import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { extname, join } from 'node:path';
 import { compile } from '@tailwindcss/node';
+import { dev } from 'astro';
 import { chromium } from 'playwright';
 import sharp from 'sharp';
 import { presetIds, presetModes } from '../src/theming/presets.ts';
@@ -160,7 +162,10 @@ await Promise.all([
     const panel = page.getByRole('dialog', { name: 'Display settings' });
     const modes = page.getByRole('group', { name: 'Mode' });
     const theme = page.getByRole('group', { name: 'Theme' });
-    const state = () => page.evaluate(() => ({ ...document.documentElement.dataset, ...localStorage }));
+    const state = () => page.evaluate(() => {
+      const { theme, mode } = document.documentElement.dataset;
+      return { theme, mode, ...localStorage };
+    });
 
     await trigger.focus();
     await page.keyboard.press('Enter');
@@ -183,6 +188,15 @@ await Promise.all([
     report(inMonokai.disabled && inMonokai.shown && inMonokai.note === 'Monokai is dark only.' &&
       inMonokai.background === cssRgb(canvas) && inMonokai.colour === canvas, 'Monokai is dark only', JSON.stringify(inMonokai));
 
+    await theme.getByLabel('Monokai Dimmed').check();
+    const dimmed = {
+      disabled: await modes.getByLabel('Light').isDisabled(),
+      note: await panel.getByRole('status').textContent(),
+      background: await background(page),
+    };
+    report(dimmed.disabled && dimmed.note === 'Monokai Dimmed is dark only.' &&
+      dimmed.background === cssRgb(tokens('monokai-dimmed', 'dark').bg), 'Monokai Dimmed is dark only', JSON.stringify(dimmed));
+
     await theme.getByLabel('GitHub', { exact: true }).check();
     report((await modes.getByLabel('Light').isChecked()) && (await modes.getByLabel('Light').isEnabled()),
       'saved mode returns after Monokai');
@@ -200,15 +214,18 @@ await Promise.all([
 
   // 6. Code colours follow the preset.
   (async () => {
+    const devServer = await dev({ root, logLevel: 'error', devToolbar: { enabled: false } });
     const seen = {};
     for (const [id, mode] of combinations) {
       const { context, page } = await open({}, { 'theme-preset': id, 'theme-mode': mode });
-      await page.goto(origin);
+      await page.route(/opensendform/, (route) => route.abort());
+      await page.goto(`http://localhost:${devServer.address.port}/styleguide/`);
       seen[`${id} ${mode}`] = await page.locator('.astro-code span span').nth(1).evaluate((el) => getComputedStyle(el).color);
       await context.close();
     }
-    // GitHub Dimmed light is GitHub Light, so 9 combinations give 8 themes.
-    report(new Set(Object.values(seen)).size >= 7 && seen['github light'] === seen['github-dimmed light'],
+    await devServer.stop();
+    // GitHub Dimmed light is GitHub Light, so 10 combinations give 9 themes.
+    report(new Set(Object.values(seen)).size >= 8 && seen['github light'] === seen['github-dimmed light'],
       'code colours follow the preset', JSON.stringify(seen));
   })(),
 
@@ -216,7 +233,7 @@ await Promise.all([
   (async () => {
     const { context, page } = await open({ reducedMotion: 'reduce' });
     await page.goto(origin);
-    const duration = await page.getByRole('button', { name: 'Display settings' }).evaluate((el) => getComputedStyle(el).transitionDuration);
+    const duration = await page.locator('[data-reset]').evaluate((el) => getComputedStyle(el).transitionDuration);
     report(duration === '0s', 'reduced motion removes transitions', duration);
     await context.close();
   })(),
@@ -238,7 +255,7 @@ await Promise.all([
   const files = readdirSync(out, { recursive: true }).filter((file) => /\.(html|js|css)$/.test(file));
   const hits = files.flatMap((file) => {
     const text = readFileSync(join(out, file), 'utf8');
-    return ['<script', 'theme-settings', 'localStorage', 'siteTheme', 'theme-panel']
+    return ['data-config', 'theme-settings', 'localStorage', 'siteTheme', 'theme-panel']
       .filter((term) => text.includes(term))
       .map((term) => `${file}: ${term}`);
   });
