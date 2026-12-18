@@ -1,0 +1,75 @@
+/*
+ * Paper: the site's own warm palette.
+ *
+ * Light is the cream palette; dark is neutral grey with a warm brown accent.
+ */
+[data-theme='paper'] {
+  /* Primitives: private to this file. */
+  --_cream-50: #faf7f1;
+  --_cream-100: #f4f0e8;
+  --_cream-200: #d8cfbe;
+  --_cream-500: #9c875e;
+  --_white-smoke: #f5f5f5;
+  --_ink-950: #1a1714;
+  --_ink-700: #4a443d;
+  --_ink-500: #6b6258;
+  --_brown-700: #7a4a2b;
+  --_brown-400: #b5743f;
+  --_brown-300: #cc8d58;
+  --_grey-950: #1d1e20;
+  --_grey-900: #2e2e33;
+  --_grey-800: #333333;
+  --_grey-700: #46474b;
+  --_grey-500: #787878;
+  --_grey-400: #9b9c9d;
+  --_grey-300: #c4c4c5;
+  --_grey-200: #dadadb;
+  --_green-600: #2f9e44;
+  --_info-l: #1759ea;
+  --_info-l-bg: #2563eb14;
+  --_tip-l: #107736;
+  --_tip-l-bg: #16a34a14;
+  --_warning-l: #9a5504;
+  --_warning-l-bg: #d977061a;
+  --_danger-l: #c11f1f;
+  --_danger-l-bg: #dc26261a;
+  --_info-d: #7b9dc9;
+  --_info-d-bg: #6e93c40a;
+  --_tip-d: #6ea888;
+  --_tip-d-bg: #6ea8880a;
+  --_warning-d: #c4a070;
+  --_warning-d-bg: #c4a07008;
+  --_danger-d: #ca8c8c;
+  --_danger-d-bg: #c480800d;
+
+  /* Semantic tokens. */
+  --bg: light-dark(var(--_cream-50), var(--_grey-950));
+  --surface: light-dark(var(--_cream-100), var(--_grey-900));
+  --fg: light-dark(var(--_ink-700), var(--_grey-300));
+  --heading: light-dark(var(--_ink-950), var(--_grey-200));
+  --muted: light-dark(var(--_ink-500), var(--_grey-400));
+  --accent: light-dark(var(--_brown-700), var(--_brown-400));
+  --accent-text: light-dark(var(--_brown-700), var(--_brown-300));
+  --on-accent: light-dark(var(--_cream-50), var(--_ink-950));
+  --border: light-dark(var(--_cream-200), var(--_grey-800));
+  --border-control: light-dark(var(--_cream-500), var(--_grey-500));
+  --focus: light-dark(var(--_brown-700), var(--_brown-300));
+  --code-bg: light-dark(var(--_white-smoke), var(--_grey-900));
+  --code-fg: light-dark(var(--_ink-700), var(--_grey-300));
+  --code-border: light-dark(var(--_cream-200), var(--_grey-700));
+  --success: var(--_green-600);
+  --callout-note: light-dark(var(--_ink-500), var(--_grey-400));
+  --callout-note-bg: light-dark(var(--_cream-100), var(--_grey-900));
+  --callout-info: light-dark(var(--_info-l), var(--_info-d));
+  --callout-info-bg: light-dark(var(--_info-l-bg), var(--_info-d-bg));
+  --callout-tip: light-dark(var(--_tip-l), var(--_tip-d));
+  --callout-tip-bg: light-dark(var(--_tip-l-bg), var(--_tip-d-bg));
+  --callout-warning: light-dark(var(--_warning-l), var(--_warning-d));
+  --callout-warning-bg: light-dark(var(--_warning-l-bg), var(--_warning-d-bg));
+  --callout-danger: light-dark(var(--_danger-l), var(--_danger-d));
+  --callout-danger-bg: light-dark(var(--_danger-l-bg), var(--_danger-d-bg));
+}
+
+[data-theme='paper'] .astro-code span {
+  color: light-dark(var(--shiki-gruvbox-light-medium), var(--shiki-catppuccin-macchiato));
+}

@@ -1,0 +1,56 @@
+/*
+ * Monokai: dark only.
+ *
+ * Colours from Shiki's `monokai` theme (MIT). Nothing here comes from Monokai Pro.
+ */
+:root[data-theme='monokai'] {
+  color-scheme: dark;
+
+  /* Primitives: private to this file. */
+  --_canvas: #272822;
+  --_canvas-raised: #3e3d32;
+  --_canvas-sunken: #1e1f1c;
+  --_text: #f8f8f2;
+  --_grey: #aba897; /* was #75715e */
+  --_border: #49483e;
+  --_border-strong: #8a8875;
+  --_green: #a6e22e;
+  --_blue: #66d9ef;
+  --_yellow: #e6db74;
+  --_pink: #fc85b0; /* was #f92672 */
+  --_blue-bg: #66d9ef14;
+  --_green-bg: #a6e22e14;
+  --_yellow-bg: #e6db7414;
+  --_pink-bg: #f9267214;
+
+  /* Semantic tokens. */
+  --bg: var(--_canvas);
+  --surface: var(--_canvas-raised);
+  --fg: var(--_text);
+  --heading: var(--_text);
+  --muted: var(--_grey);
+  --accent: var(--_green);
+  --accent-text: var(--_green);
+  --on-accent: var(--_canvas);
+  --border: var(--_border);
+  --border-control: var(--_border-strong);
+  --focus: var(--_blue);
+  --code-bg: var(--_canvas-sunken);
+  --code-fg: var(--_text);
+  --code-border: var(--_border);
+  --success: var(--_green);
+  --callout-note: var(--_grey);
+  --callout-note-bg: var(--_canvas-raised);
+  --callout-info: var(--_blue);
+  --callout-info-bg: var(--_blue-bg);
+  --callout-tip: var(--_green);
+  --callout-tip-bg: var(--_green-bg);
+  --callout-warning: var(--_yellow);
+  --callout-warning-bg: var(--_yellow-bg);
+  --callout-danger: var(--_pink);
+  --callout-danger-bg: var(--_pink-bg);
+}
+
+[data-theme='monokai'] .astro-code span {
+  color: var(--shiki-monokai);
+}
