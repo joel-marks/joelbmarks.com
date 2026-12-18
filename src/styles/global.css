@@ -1,0 +1,72 @@
+@import 'tailwindcss' source('../');
+@import '../theming/index.css';
+
+@theme {
+  /* No default palette: only the semantic colours below exist. */
+  --color-*: initial;
+  --font-*: initial;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-fg: var(--fg);
+  --color-heading: var(--heading);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-on-accent: var(--on-accent);
+  --color-border: var(--border);
+  --color-border-control: var(--border-control);
+  --color-focus: var(--focus);
+  --color-code-bg: var(--code-bg);
+  --color-code-fg: var(--code-fg);
+  --color-code-border: var(--code-border);
+  --color-success: var(--success);
+  --color-callout-note: var(--callout-note);
+  --color-callout-note-bg: var(--callout-note-bg);
+  --color-callout-info: var(--callout-info);
+  --color-callout-info-bg: var(--callout-info-bg);
+  --color-callout-tip: var(--callout-tip);
+  --color-callout-tip-bg: var(--callout-tip-bg);
+  --color-callout-warning: var(--callout-warning);
+  --color-callout-warning-bg: var(--callout-warning-bg);
+  --color-callout-danger: var(--callout-danger);
+  --color-callout-danger-bg: var(--callout-danger-bg);
+}
+
+@theme static {
+  --font-logo: var(--font-raleway);
+  --font-sans: var(--font-inter);
+  --font-serif: var(--font-source-serif);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --radius: 8px;
+}
+
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-serif);
+    font-size: 18px;
+    line-height: 1.6;
+  }
+
+  h1,
+  h2,
+  h3 {
+    color: var(--heading);
+    font-family: var(--font-sans);
+  }
+
+  a {
+    color: var(--accent-text);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+}

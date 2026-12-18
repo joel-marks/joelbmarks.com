@@ -1,0 +1,31 @@
+---
+/** Document shell: head, fonts and theme. Phase 4 adds the site chrome. */
+import { Font } from 'astro:assets';
+import '../styles/global.css';
+import { SITE_LANG, themeSettings } from '../data/site';
+import { themeAttributes } from '../theming/presets';
+import ThemeHead from '../theming/ThemeHead.astro';
+
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<!doctype html>
+<html lang={SITE_LANG} {...themeAttributes(themeSettings)}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <ThemeHead settings={themeSettings} />
+    <title>{title}</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <Font cssVariable="--font-raleway" />
+    <Font cssVariable="--font-inter" preload />
+    <Font cssVariable="--font-source-serif" preload />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
