@@ -1,0 +1,22 @@
+---
+/** A page of text: a thin heading over one column. */
+import Prose from '../components/content/Prose.astro';
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  title?: string;
+  /** The page's h1, when it differs from `title`. */
+  heading?: string;
+  description: string;
+}
+
+const { title, heading = title, description } = Astro.props;
+---
+
+<BaseLayout title={title} description={description}>
+  <div class="mx-auto max-w-main">
+    <h1 class="mt-6 mb-7 text-h1 font-extralight">{heading}</h1>
+    <Prose><slot /></Prose>
+    <slot name="after" />
+  </div>
+</BaseLayout>

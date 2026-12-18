@@ -1,76 +1,12 @@
 ---
-/** TEMPORARY: theming demo. Phase 4 replaces this page and deletes src/demo/. */
-import BaseLayout from '../layouts/BaseLayout.astro';
-import { SITE_NAME, themeSettings } from '../data/site';
-import ThemeSettings from '../theming/ThemeSettings.astro';
-import { readTokens } from '../theming/tokens';
-import paper from '../theming/presets/paper.css?raw';
-import { Content as Sample } from '../demo/sample.md';
-
-const tokens = Object.keys(readTokens(paper, 'light'));
-const callouts = ['note', 'info', 'tip', 'warning', 'danger'];
+/** A placeholder until Phase 5 brings the home page's content. */
+import { SITE_NAME } from '../data/site';
+import PageLayout from '../layouts/PageLayout.astro';
 ---
 
-<BaseLayout title={`Theming demo | ${SITE_NAME}`}>
-  <main class="mx-auto max-w-3xl px-6 py-10">
-    <p class="font-sans text-sm text-muted">TEMPORARY demo page. Phase 4 replaces it.</p>
-    <p class="mt-4 font-logo text-2xl font-light text-heading">{SITE_NAME}</p>
-    <h1 class="mt-2 mb-6 text-4xl font-extralight">Theming demo</h1>
-    <ThemeSettings settings={themeSettings} />
-
-    <div class="sample my-10"><Sample /></div>
-
-    <h2 class="text-2xl">Callout colours</h2>
-    {
-      callouts.map((name) => (
-        <p
-          class="my-3 rounded-lg border px-4 py-3 font-sans text-base"
-          style={`color: var(--callout-${name}); background: var(--callout-${name}-bg)`}
-        >
-          {name}
-        </p>
-      ))
-    }
-
-    <h2 class="mt-10 text-2xl">Semantic tokens</h2>
-    <ul class="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3">
-      {
-        tokens.map((name) => (
-          <li class="font-sans text-sm" data-token={name}>
-            <span
-              class="block h-12 rounded-lg border border-border-control"
-              style={`background: var(--${name})`}
-            />
-            {name}
-          </li>
-        ))
-      }
-    </ul>
-  </main>
-</BaseLayout>
-
-<style>
-  .sample :global(p),
-  .sample :global(pre) {
-    margin-block: 1rem;
-  }
-
-  .sample :global(h2) {
-    font-size: 1.5rem;
-  }
-
-  .sample :global(pre) {
-    padding: 1rem;
-    overflow-x: auto;
-    border: 1px solid var(--code-border);
-    border-radius: var(--radius);
-    font: 0.85rem/1.6 var(--font-mono);
-  }
-
-  .sample :global(:not(pre) > code) {
-    padding: 0.1em 0.3em;
-    border-radius: 4px;
-    background: var(--code-bg);
-    font: 0.85em var(--font-mono);
-  }
-</style>
+<PageLayout
+  heading={SITE_NAME}
+  description="Fixed-scope AI audits for NGOs, charities and B Corps: a mapped publishing pipeline, a risk register and a draft policy your board can stand behind."
+>
+  <p>The new site is being built.</p>
+</PageLayout>

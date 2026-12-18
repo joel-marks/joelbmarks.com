@@ -1,16 +1,21 @@
 ---
-/** Document shell: head, fonts and theme. Phase 4 adds the site chrome. */
+/** The shell every page shares: head, skip link, header, main and footer. */
 import { Font } from 'astro:assets';
 import '../styles/global.css';
-import { SITE_LANG, themeSettings } from '../data/site';
+import BackToTop from '../components/chrome/BackToTop.astro';
+import SiteFooter from '../components/chrome/SiteFooter.astro';
+import SiteHeader from '../components/chrome/SiteHeader.astro';
+import { SITE_LANG, SITE_NAME, themeSettings } from '../data/site';
 import { themeAttributes } from '../theming/presets';
 import ThemeHead from '../theming/ThemeHead.astro';
 
 interface Props {
-  title: string;
+  /** Left out on the home page, whose title is the site name alone. */
+  title?: string;
+  description: string;
 }
 
-const { title } = Astro.props;
+const { title, description } = Astro.props;
 ---
 
 <!doctype html>
@@ -19,13 +24,49 @@ const { title } = Astro.props;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <ThemeHead settings={themeSettings} />
-    <title>{title}</title>
+    <title>{title ? `${title} | ${SITE_NAME}` : SITE_NAME}</title>
+    <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <Font cssVariable="--font-raleway" />
     <Font cssVariable="--font-inter" preload />
     <Font cssVariable="--font-source-serif" preload />
   </head>
   <body>
-    <slot />
+    <a class="skip-link" href="#main" data-print="hide">Skip to content</a>
+    <SiteHeader><slot name="header-actions" /></SiteHeader>
+    <main id="main" tabindex="-1"><slot /></main>
+    <SiteFooter />
+    <BackToTop />
   </body>
 </html>
+
+<style>
+  .skip-link {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 40;
+    padding: 0.75rem 1.25rem;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-family: var(--font-sans);
+  }
+
+  .skip-link:not(:focus) {
+    transform: translateY(-200%);
+  }
+
+  main {
+    padding: var(--gutter);
+  }
+
+  main:focus {
+    outline: none;
+  }
+
+  @media print {
+    main {
+      padding: 0;
+    }
+  }
+</style>
