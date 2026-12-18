@@ -51,8 +51,9 @@ The final repo is idiomatic, standard Astro. Carry over no Hugo structure, namin
 - Preset and mode (light/dark/system) switch through `data-` attributes on `<html>`, are stored in localStorage, and are applied by an inline head script so the wrong theme never flashes.
 - Every setting has a default and can be locked or adjustable. Locked settings ship no UI.
 - `#b5743f` is the Paper dark accent for borders, rules and diagram lines only. It fails AA as text, so links use `accent-text` (`#cc8d58`).
-- Contrast gate: WCAG AA over every preset and mode; any failure fails the build. No APCA (the `apca-w3` licence is not open source).
+- Contrast gate: WCAG AA over every preset and mode; any failure fails the build. Code token colours are enforced in Paper only and reported elsewhere. No APCA (the `apca-w3` licence is not open source).
 - Monokai uses Shiki's MIT theme only. Take nothing from Monokai Pro.
+- Paper light's code theme is an adjusted Gruvbox Light (MIT), vendored in `src/theming/shiki/` with its licence and list of changes.
 - Monokai Dimmed's code theme is vendored in `src/theming/shiki/` with its licence, because Shiki does not bundle it.
 
 ### Phases

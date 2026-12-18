@@ -72,11 +72,14 @@ const tabTo = async (page, name, limit = 40) => {
 const combinations = presetIds.flatMap((id) => presetModes(id).map((mode) => [id, mode]));
 await inBatches(combinations, async ([id, mode]) => {
     const page = await open('/styleguide/', { stored: { 'theme-preset': id, 'theme-mode': mode } });
-    const { violations } = await new AxeBuilder({ page }).exclude('.astro-code span').analyze();
-    // Published code themes are used as they are, so their colours are counted, not enforced.
+    // Paper's code colours must pass. Other presets use code themes as published,
+    // so theirs are counted, not enforced.
+    const builder = new AxeBuilder({ page });
+    if (id !== 'paper') builder.exclude('.astro-code span');
+    const { violations } = await builder.analyze();
     const code = await new AxeBuilder({ page }).include('.astro-code').withRules(['color-contrast']).analyze();
     const low = code.violations.flatMap((v) => v.nodes).length;
-    if (low) console.log(`info  axe, ${id} ${mode}: ${low} syntax tokens under 4.5:1 (not enforced)`);
+    if (low && id !== 'paper') console.log(`info  axe, ${id} ${mode}: ${low} syntax tokens under 4.5:1 (not enforced)`);
     report(!violations.length, `axe, ${id} ${mode}`,
       violations.map((v) => `${v.id} (${v.nodes.length}): ${v.nodes[0].html.slice(0, 120)} ${v.nodes[0].any[0]?.message ?? ''}`).join(' | '));
     if (screens) {

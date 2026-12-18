@@ -2,8 +2,9 @@
  * Contrast gate: WCAG 2.2 AA over every preset and mode.
  *
  * Text needs 4.5:1. Focus rings, icons, control borders and accent lines need
- * 3:1. Any failure exits 1 and stops the build. Shiki's own syntax colours are
- * reported but never fail, because the themes are used as published.
+ * 3:1. Table borders need 2:1, our own rule, so that a grid can be seen. Any
+ * failure exits 1 and stops the build. Syntax colours must reach 4.5:1 in Paper.
+ * Other presets use code themes as published, so theirs are only reported.
  */
 import { readFileSync } from 'node:fs';
 import { bundledThemes } from 'shiki';
@@ -12,6 +13,8 @@ import { readTokens } from '../src/theming/tokens.ts';
 
 const TEXT = 4.5;
 const GRAPHIC = 3;
+const TABLE = 2;
+const ENFORCE_SYNTAX = ['paper'];
 const CALLOUTS = ['note', 'info', 'tip', 'warning', 'danger'];
 
 /** [foreground, background, minimum, what sits behind a translucent background] */
@@ -19,6 +22,7 @@ const pairs = [
   ...['bg', 'surface'].flatMap((bg) => [
     ...['fg', 'heading', 'muted', 'accent-text'].map((fg) => [fg, bg, TEXT]),
     ...['accent', 'border-control', 'focus'].map((fg) => [fg, bg, GRAPHIC]),
+    ['table-border', bg, TABLE],
     ...CALLOUTS.flatMap((name) => [
       [`callout-${name}`, `callout-${name}-bg`, TEXT, bg],
       ['heading', `callout-${name}-bg`, TEXT, bg],
@@ -59,11 +63,14 @@ function contrast(a, b) {
 /** Syntax colours under 4.5:1 on this preset's code background. */
 async function lowSyntaxColours(themeName, codeBg) {
   const theme = customCodeThemes[themeName] ?? (await bundledThemes[themeName]()).default;
-  const colours = (theme.tokenColors ?? theme.settings ?? [])
-    .map((rule) => rule.settings?.foreground?.toLowerCase())
-    .filter((value) => /^#[\da-f]{6}$/.test(value ?? ''));
+  const colours = [
+    theme.colors?.['editor.foreground'],
+    ...(theme.tokenColors ?? theme.settings ?? []).map((rule) => rule.settings?.foreground),
+  ]
+    .map((value) => value?.toLowerCase())
+    .filter((value) => /^#(?:[\da-f]{6}|[\da-f]{8})$/.test(value ?? ''));
   return [...new Set(colours)]
-    .map((value) => [value, contrast(channels(value), channels(codeBg))])
+    .map((value) => [value, contrast(flatten(value, codeBg), channels(codeBg))])
     .filter(([, ratio]) => ratio < TEXT);
 }
 
@@ -101,7 +108,12 @@ for (const id of presetIds) {
     const low = await lowSyntaxColours(presets[id].code[mode], tokens['code-bg']);
     if (low.length) {
       const list = low.map(([value, ratio]) => `${value} ${ratio.toFixed(2)}`).join(', ');
-      console.log(`info  ${id} ${mode}: syntax colours under ${TEXT} (not enforced): ${list}`);
+      if (ENFORCE_SYNTAX.includes(id)) {
+        failures += low.length;
+        console.error(`FAIL  ${id} ${mode}: syntax colours under ${TEXT}: ${list}`);
+      } else {
+        console.log(`info  ${id} ${mode}: syntax colours under ${TEXT} (not enforced): ${list}`);
+      }
     }
   }
 }

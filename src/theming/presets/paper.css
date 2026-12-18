@@ -8,6 +8,7 @@
   --_cream-50: #faf7f1;
   --_cream-100: #f4f0e8;
   --_cream-200: #d8cfbe;
+  --_cream-300: #b1a080;
   --_cream-500: #9c875e;
   --_white-smoke: #f5f5f5;
   --_ink-950: #1a1714;
@@ -20,6 +21,7 @@
   --_grey-900: #2e2e33;
   --_grey-800: #333333;
   --_grey-700: #46474b;
+  --_grey-600: #646464;
   --_grey-500: #787878;
   --_grey-400: #9b9c9d;
   --_grey-300: #c4c4c5;
@@ -53,6 +55,7 @@
   --on-accent: light-dark(var(--_cream-50), var(--_ink-950));
   --border: light-dark(var(--_cream-200), var(--_grey-800));
   --border-control: light-dark(var(--_cream-500), var(--_grey-500));
+  --table-border: light-dark(var(--_cream-300), var(--_grey-600));
   --focus: light-dark(var(--_brown-700), var(--_brown-300));
   --code-bg: light-dark(var(--_white-smoke), var(--_grey-900));
   --code-fg: light-dark(var(--_ink-700), var(--_grey-300));
@@ -71,5 +74,5 @@
 }
 
 [data-theme='paper'] .astro-code span {
-  color: light-dark(var(--shiki-gruvbox-light-medium), var(--shiki-catppuccin-macchiato));
+  color: light-dark(var(--shiki-gruvbox-light-paper), var(--shiki-catppuccin-macchiato));
 }

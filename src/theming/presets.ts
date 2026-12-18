@@ -1,10 +1,12 @@
 import type { BundledTheme, ThemeRegistrationRaw } from 'shiki';
 import type { Mode, ResolvedMode, ThemeSettings } from './types.ts';
+import gruvboxLightPaper from './shiki/gruvbox-light-paper.json' with { type: 'json' };
 import monokaiDimmed from './shiki/monokai-dimmed.json' with { type: 'json' };
 
 /** Code themes that Shiki does not bundle. Sources and licences are in `shiki/`. */
 export const customCodeThemes = {
-  // The file is a VS Code theme. Shiki fills in the `settings` its type asks for.
+  // The files are VS Code themes. Shiki fills in the `settings` its type asks for.
+  'gruvbox-light-paper': gruvboxLightPaper as unknown as ThemeRegistrationRaw,
   'monokai-dimmed': monokaiDimmed as unknown as ThemeRegistrationRaw,
 };
 
@@ -20,7 +22,7 @@ interface Preset {
 export const presets = {
   paper: {
     label: 'Paper',
-    code: { light: 'gruvbox-light-medium', dark: 'catppuccin-macchiato' },
+    code: { light: 'gruvbox-light-paper', dark: 'catppuccin-macchiato' },
   },
   github: {
     label: 'GitHub',

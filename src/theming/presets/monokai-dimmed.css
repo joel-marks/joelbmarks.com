@@ -14,6 +14,7 @@
   --_text-bright: #e3e3dd; /* terminal.ansiWhite */
   --_grey: #9a9b99; /* comment */
   --_border: #505050; /* tab.lastPinnedBorder */
+  --_border-table: #5d5d5d;
   --_border-strong: #707070; /* list.activeSelectionBackground */
   --_blue: #516cbf; /* was #3655b5: focusBorder, activityBarBadge.background */
   --_on-blue: #ffffff; /* activityBar.foreground */
@@ -37,6 +38,7 @@
   --on-accent: var(--_on-blue);
   --border: var(--_border);
   --border-control: var(--_border-strong);
+  --table-border: var(--_border-table);
   --focus: var(--_blue);
   --code-bg: var(--_canvas);
   --code-fg: var(--_text);

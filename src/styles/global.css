@@ -21,6 +21,7 @@
   --color-on-accent: var(--on-accent);
   --color-border: var(--border);
   --color-border-control: var(--border-control);
+  --color-table-border: var(--table-border);
   --color-focus: var(--focus);
   --color-code-bg: var(--code-bg);
   --color-code-fg: var(--code-fg);

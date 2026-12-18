@@ -12,6 +12,7 @@
   --_light-text-muted: #454c54;
   --_light-link: #023b95;
   --_light-border: #454c54;
+  --_light-border-table: #454c54;
   --_light-border-strong: #454c54;
   --_light-accent: #0349b4;
   --_light-on-accent: #ffffff;
@@ -28,6 +29,7 @@
   --_dark-text-muted: #b7bdc8;
   --_dark-link: #74b9ff;
   --_dark-border: #b7bdc8;
+  --_dark-border-table: #b7bdc8;
   --_dark-border-strong: #b7bdc8;
   --_dark-accent: #409eff; /* was #194fb1 */
   --_dark-on-accent: #010409; /* was #ffffff */
@@ -50,6 +52,7 @@
   --on-accent: light-dark(var(--_light-on-accent), var(--_dark-on-accent));
   --border: light-dark(var(--_light-border), var(--_dark-border));
   --border-control: light-dark(var(--_light-border-strong), var(--_dark-border-strong));
+  --table-border: light-dark(var(--_light-border-table), var(--_dark-border-table));
   --focus: light-dark(var(--_light-link), var(--_dark-link));
   --code-bg: light-dark(var(--_light-canvas-muted), var(--_dark-canvas-muted));
   --code-fg: light-dark(var(--_light-text), var(--_dark-text));

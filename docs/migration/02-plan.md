@@ -55,7 +55,7 @@
 
 ## 4. Theming system (`src/theming/`)
 
-- **Tiers.** Primitives are raw colours, private to each preset file. Semantic tokens: `bg`, `surface`, `fg`, `heading`, `muted`, `accent`, `accent-text`, `on-accent`, `border`, `focus`, plus `code-*` and `callout-*`. Component tokens, such as `--button-bg`, point only at semantic ones.
+- **Tiers.** Primitives are raw colours, private to each preset file. Semantic tokens: `bg`, `surface`, `fg`, `heading`, `muted`, `accent`, `accent-text`, `on-accent`, `border`, `table-border`, `focus`, plus `code-*` and `callout-*`. Component tokens, such as `--button-bg`, point only at semantic ones.
 - **Tailwind.** `--color-*: initial` removes the default palette, then `@theme inline` exposes semantic tokens only. A check fails on raw hex outside `presets/`.
 - **Presets at launch.**
   - Paper (default): light and dark.
@@ -71,14 +71,14 @@
 - **Panel.** `<theme-settings>`: labelled radio groups, full keyboard support, and a "Reset and clear" button that deletes the stored values.
 - **Single-mode presets.** Monokai and Monokai Dimmed always render dark. The mode control is disabled with the note "Monokai is dark only" or "Monokai Dimmed is dark only", and the reader's saved mode returns when they leave the preset.
 - **Code colours.** Shiki supports any number of themes through CSS variables. Set `defaultColor: false` and let each preset select its own pair. Pairs (light / dark):
-  - Paper: `gruvbox-light-medium` / `catppuccin-macchiato`
+  - Paper: `gruvbox-light-paper` / `catppuccin-macchiato`. The first is Gruvbox Light Medium (MIT) with ten colours darkened to reach 4.5:1, vendored in `src/theming/shiki/`.
   - GitHub: `github-light` / `github-dark`
   - GitHub Dimmed: `github-light` / `github-dark-dimmed`
   - Monokai: `monokai`
   - Monokai Dimmed: `monokai-dimmed`. Shiki does not bundle it, so the theme file is vendored in `src/theming/shiki/`.
   - High Contrast: `github-light-high-contrast` / `github-dark-high-contrast`
 - **Diagrams.** Colours are resolved from semantic tokens through a hidden element, because `light-dark()` values can't be read directly. Diagrams redraw on preset, mode or system change.
-- **Contrast gate.** Every preset and mode: text pairs need 4.5:1; focus rings, icons and control borders need 3:1. Any failure stops the build. Shiki's own syntax colours are reported but don't fail it, because several published themes have low-contrast comments.
+- **Contrast gate.** Every preset and mode: text pairs need 4.5:1; focus rings, icons and control borders need 3:1. Any failure stops the build. Table borders need 2:1, our own rule, so the grid can be seen. Syntax colours must reach 4.5:1 in Paper, light and dark. In the other presets they are reported but don't fail it, because several published themes have low-contrast comments.
 - **Known fixes for the gate.** Light callout titles for tip (3.08) and warning (2.98), GitHub Dimmed's link blue (4.33), and Monokai's grey (3.03) each need a small adjustment.
 
 ## 5. Build pipeline

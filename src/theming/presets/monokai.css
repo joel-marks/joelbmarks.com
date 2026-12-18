@@ -13,6 +13,7 @@
   --_text: #f8f8f2;
   --_grey: #aba897; /* was #75715e */
   --_border: #49483e;
+  --_border-table: #747262;
   --_border-strong: #8a8875;
   --_green: #a6e22e;
   --_blue: #66d9ef;
@@ -34,6 +35,7 @@
   --on-accent: var(--_canvas);
   --border: var(--_border);
   --border-control: var(--_border-strong);
+  --table-border: var(--_border-table);
   --focus: var(--_blue);
   --code-bg: var(--_canvas-sunken);
   --code-fg: var(--_text);
