@@ -81,7 +81,7 @@ Hugo built-ins (`figure`, `highlight`, `ref` and so on): none are used.
 
 | Shortcode | Params | Uses (file:line) | Rendered HTML (from `_rendered/`) |
 |---|---|---|---|
-| `button` | `url`, `label`; optional `size` (`sm`), `newtab` (`"true"`), `icon` (`linkedin`). Wraps partial `button.html`. | `content/_index.md:34` (`icon="linkedin"`); `content/demos/svg-landscape.md:12` (`newtab="true"`); `content/theme.md:22` (plain), `:23` (`newtab`), `:24` (`size="sm"`), `:26` (`icon="linkedin"` — also has `newtab` in the source label text only; no `newtab` param is set, so no `target`) | `<a class="btn" href=…>Label</a>`. With icon: `<a class="btn btn--icon" href=…><span class=btn-icon aria-hidden=true><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">…</svg></span>Label</a>`. `size=sm` adds `btn--sm`. `newtab` adds `target=_blank rel="noopener noreferrer"`. |
+| `button` | `url`, `label`; optional `size` (`sm`), `newtab` (`"true"`), `icon` (`linkedin`). Wraps partial `button.html`. | `content/_index.md:34` (`icon="linkedin"`); `content/demos/svg-landscape.md:12` (`newtab="true"`); `content/theme.md:22` (plain), `:23` (`newtab="true"`), `:24` (`size="sm"`), `:26` (`icon="linkedin"`; the label says "new tab" but no `newtab` param is set, so no `target` attribute) | `<a class="btn" href=…>Label</a>`. With icon: `<a class="btn btn--icon" href=…><span class=btn-icon aria-hidden=true><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">…</svg></span>Label</a>`. `size=sm` adds `btn--sm`. `newtab` adds `target=_blank rel="noopener noreferrer"`. |
 | `spacer` | Positional param 0, a CSS length (default `1rem`) | `content/_index.md:36` (`3rem`) | `<div class=spacer aria-hidden=true style=--spacer-size:3rem></div>` |
 | `infobox` (paired) | `type` (`note`\|`info`\|`tip`\|`warning`\|`danger`, default `note`); optional `title`, `cta_url`, `cta_label`, `cta_newtab`. Inner is run through `markdownify`. | `content/_index.md:38-40` (`note` + title + CTA); `content/theme.md:31-33` (note), `:35-37` (info), `:39-41` (tip), `:43-45` (warning), `:47-49` (danger), `:59-61` (info + title + CTA) | `<div class="callout callout--{type}" role=note>` + an inline `<svg>` icon only when there is **no** title + `<span class=sr-only>{Title or Type}</span>` + `<div class=callout-body>` (`<p class=callout-title>` when a title is set, the inner markdown, then an optional `<a class="btn btn--sm">` CTA). |
 | `contact-form` | none | `content/contact.md:12` | `<div class=osf-contact><form class=osf-form action=https://app.opensendform.com/v1/form/osf_…/submit method=post data-osf-key=… data-osf-url=…>` with `email`, `message`, honeypot `_osf_hp` (hidden) and `<button class="btn osf-submit">`, followed by `<script src="https://app.opensendform.com/embed/osf.js?v=0.2.1" defer>`. |
@@ -196,7 +196,7 @@ Nothing to migrate. If maths is wanted later, it needs a fresh decision.
   - The home feed lists **every regular page in the site**, including `/markdown/` (dated 2000-01-01), `/theme/`, `/about/` and `/contact/`. Pages with no `description` ship their full rendered HTML in `<description>`.
   - So the internal and unlinked pages are publicly discoverable via `/index.xml`.
   - `ShowRssButtonInSectionTermList` is not set, so there is no feed icon.
-  - There is no `<link rel=alternate type=application/rss+xml>` check done on `_rendered/`; treat discovery links as unverified.
+  - Home and section list pages carry `<link rel=alternate type=application/rss+xml>` in `<head>` (`/index.xml`, `/papers/index.xml`). Single pages do not.
 - **Sitemap:** Hugo built-in. Per-page opt-out is `sitemap: {disable: true}` (3 pages). `lastmod` comes from `lastmod`/`date`. `/about/` has none.
 - **robots.txt:** **THEME** template, `Disallow:` empty in production.
 - **Per-page robots meta:** **THEME** `head.html` emits `index, follow`, or `noindex, nofollow` when `robotsNoIndex: true` (3 pages).
@@ -419,7 +419,7 @@ No analytics or tracking scripts. A grep of `_rendered`, `layouts/` and the them
 | `minify` | `{disableXML: true, minifyOutput: true}`. CI also passes `--minify`. |
 | `markup.highlight.noClasses` | `false` |
 | `markup.tableOfContents` | `startLevel: 2`, `endLevel: 3`, `ordered: false` |
-| `markup.goldmark` | **not configured** (all Goldmark defaults: GFM tables/strikethrough/task lists/footnotes, typographer, attribute and definition-list extensions, `unsafe: false`, auto heading IDs) |
+| `markup.goldmark` | **not configured** (all Goldmark defaults: GFM tables/strikethrough/task lists, footnotes, typographer, `unsafe: false`, auto heading IDs) |
 | `params` enabled | `ShowCodeCopyButtons: true`, `assets.disableHLJS: true`, `defaultTheme: auto`, `env: production`, `DateFormat: "January 2, 2006"`, `author`, `description` |
 | `params` disabled | `ShowReadingTime`, `ShowShareButtons`, `ShowPostNavLinks`, `ShowBreadCrumbs`, `ShowToc`, `ShowWordCount`, `disableThemeToggle` (toggle is **on**), `hideFooter` |
 | `params.mainSections` | `["none"]` (vestigial) |
@@ -544,7 +544,7 @@ No analytics or tracking scripts. A grep of `_rendered`, `layouts/` and the them
 
 ## Summary
 
-joelbmarks.com is a small Hugo + PaperMod site of 9 content files and 7 public HTML pages (plus 404, 3 RSS feeds, sitemap, robots and 2 pagination-alias stubs). PaperMod supplies almost all the base layout and CSS, and the site layers a warm light palette and a heavily customised paper reading experience on top. That experience is a sheet layout with a responsive scroll-spy TOC, a slug-derived PDF download and print CSS. The site has four shortcodes (`button`, `spacer`, `infobox`, `contact-form`) and a conditional client-side Mermaid renderer with live light/dark re-theming. It has theme-aware Chroma highlighting with a custom copy button, and a third-party contact form (OpenSendForm). Maths, search, taxonomies, images, analytics and an OG image are all absent. The biggest migration risks are:
+joelbmarks.com is a small Hugo + PaperMod site of 9 content files that build to 9 HTML pages (plus a 404, 3 RSS feeds, a sitemap, robots.txt and 2 pagination-alias stubs). PaperMod supplies almost all the base layout and CSS, and the site layers a warm light palette and a heavily customised paper reading experience on top. That experience is a sheet layout with a responsive scroll-spy TOC, a slug-derived PDF download and print CSS. The site has four shortcodes (`button`, `spacer`, `infobox`, `contact-form`) and a conditional client-side Mermaid renderer with live light/dark re-theming. It has theme-aware Chroma highlighting with a custom copy button, and a third-party contact form (OpenSendForm). Maths, search, taxonomies, images, analytics and an OG image are all absent. The biggest migration risks are:
 1. The PaperMod base CSS has to be recreated.
 2. Several public URLs must be preserved exactly: trailing-slash pages, `/sitemap.xml`, `/index.xml` and section feeds, `/papers/<slug>.pdf`, `/CNAME`, `/404.html`.
 3. The CI PDF pipeline (Playwright, print CSS, Mermaid timing) needs an Astro-native hook.
