@@ -136,7 +136,7 @@ Each phase ends with a PR comment and stops for your review.
 **Cutover checklist**
 1. Delete `_legacy/`, including its leftover submodule link, and tidy `CLAUDE.md`.
 2. Confirm Pages source is GitHub Actions and the domain is `joelbmarks.com` with HTTPS (all true today).
-3. You approve in chat; I merge.
+3. Joel approves in chat. **Squash-merge** PR #1 with a clean message, so the branch's own commit messages (including the garbled one on `eed8cd3`) never reach `main`.
 4. Check live pages, the PDF, feed, sitemap, 404 and a real contact message.
 5. Run the scheduled workflow once by hand. Joel resubmits `/sitemap-index.xml` in Search Console.
 6. Note the 60-day limit: GitHub disables scheduled workflows in a public repo after 60 days without repository activity. Before relying on a future publish date, check the Actions tab and re-enable the workflow if needed.
