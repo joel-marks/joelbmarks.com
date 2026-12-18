@@ -1,0 +1,228 @@
+---
+/**
+ * A paper's contents and PDF link.
+ *
+ * Below 1536px it is a drawer: a native popover, so Escape, clicking away and
+ * returning focus need no script. From 1536px it is a rail beside the sheet.
+ * The script marks the part being read.
+ */
+import type { MarkdownHeading } from 'astro';
+import X from 'phosphor-astro/X.astro';
+import { contentsTree } from '../../lib/headings';
+import PdfLink from './PdfLink.astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+  slug: string;
+}
+
+const { headings, slug } = Astro.props;
+const entries = contentsTree(headings);
+---
+
+<table-of-contents data-print="hide">
+  <nav id="paper-contents" popover aria-label="On this page">
+    <button
+      type="button"
+      class="close"
+      popovertarget="paper-contents"
+      popovertargetaction="hide"
+      aria-label="Close"
+      autofocus
+    >
+      <X width="20" height="20" aria-hidden="true" />
+    </button>
+    <div class="inner">
+      {
+        entries.length > 0 && (
+          <ul>
+            {entries.map(({ slug: id, text, children }) => (
+              <li>
+                <a href={`#${id}`}>{text}</a>
+                {children.length > 0 && (
+                  <ul>
+                    {children.map((child) => (
+                      <li>
+                        <a href={`#${child.slug}`}>{child.text}</a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))}
+          </ul>
+        )
+      }
+      <div class="pdf"><PdfLink slug={slug} /></div>
+    </div>
+  </nav>
+</table-of-contents>
+
+<style>
+  nav {
+    inset: 0 0 0 auto;
+    width: min(18.75rem, 85vw);
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 4.25rem 1.5rem 2rem;
+    overflow-y: auto;
+    border: 0;
+    border-inline-start: 1px solid var(--border);
+    background: var(--bg);
+    font: 400 0.9rem/1.5 var(--font-sans);
+  }
+
+  nav::backdrop {
+    background: color-mix(in srgb, black 35%, transparent);
+  }
+
+  .close {
+    position: absolute;
+    top: 0.75rem;
+    right: 1rem;
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: var(--radius);
+    color: var(--muted);
+    cursor: pointer;
+  }
+
+  .close:hover {
+    color: var(--heading);
+  }
+
+  ul ul {
+    padding-inline-start: 1rem;
+  }
+
+  li {
+    margin-block: 0.5rem;
+  }
+
+  li a {
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  li a:hover,
+  li a[aria-current] {
+    color: var(--heading);
+  }
+
+  li a[aria-current] {
+    font-weight: 600;
+  }
+
+  .pdf {
+    margin-top: 1.25rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--border);
+  }
+
+  @media (max-width: 95.99rem) and (prefers-reduced-motion: no-preference) {
+    nav,
+    nav::backdrop {
+      transition:
+        transform 0.25s ease,
+        opacity 0.25s ease,
+        overlay 0.25s allow-discrete,
+        display 0.25s allow-discrete;
+    }
+
+    nav:not(:popover-open) {
+      transform: translateX(100%);
+    }
+
+    nav:not(:popover-open)::backdrop {
+      opacity: 0;
+    }
+
+    @starting-style {
+      nav:popover-open {
+        transform: translateX(100%);
+      }
+
+      nav:popover-open::backdrop {
+        opacity: 0;
+      }
+    }
+  }
+
+  /*
+   * The rail hangs off the sheet, so the sheet stays centred. It needs
+   * 744px each side of the centre, plus room for a scrollbar.
+   */
+  @media (min-width: 96rem) {
+    nav {
+      position: absolute;
+      inset: 0 auto auto 100%;
+      display: block;
+      width: 13rem;
+      height: 100%;
+      margin-inline-start: 1.5rem;
+      padding: 0;
+      overflow: visible;
+      border: 0;
+      background: none;
+      font-size: 0.8rem;
+    }
+
+    .inner {
+      position: sticky;
+      top: calc(var(--header-height) + 1.5rem);
+      max-height: calc(100dvh - var(--header-height) - 3rem);
+      overflow-y: auto;
+      padding-inline-start: 1.25rem;
+      border-inline-start: 1px solid var(--border);
+    }
+
+    .close {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  class TableOfContents extends HTMLElement {
+    connectedCallback() {
+      const drawer = this.querySelector<HTMLElement>('[popover]')!;
+      const links = [...this.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')];
+      const parts = links.flatMap((link) => {
+        const heading = document.getElementById(decodeURIComponent(link.hash.slice(1)));
+        return heading ? [{ link, heading }] : [];
+      });
+
+      // Following a link closes the drawer, and so does growing into the rail.
+      for (const link of links) link.addEventListener('click', () => drawer.hidePopover());
+      window.matchMedia('(min-width: 96rem)').addEventListener('change', () => drawer.hidePopover());
+
+      // The current part is the last heading above a line a fifth of the way
+      // down, which is where a followed link lands.
+      let queued = false;
+      const mark = () => {
+        queued = false;
+        const line = window.innerHeight * 0.2 + 4;
+        const current = parts.findLast(({ heading }) => heading.getBoundingClientRect().top <= line);
+        for (const { link } of parts) {
+          if (link === current?.link) link.setAttribute('aria-current', 'location');
+          else link.removeAttribute('aria-current');
+        }
+      };
+      const queue = () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(mark);
+      };
+      window.addEventListener('scroll', queue, { passive: true });
+      window.addEventListener('resize', queue, { passive: true });
+      mark();
+    }
+  }
+
+  if (!customElements.get('table-of-contents')) {
+    customElements.define('table-of-contents', TableOfContents);
+  }
+</script>
