@@ -1,12 +1,9 @@
 ---
-/** A placeholder until Phase 5 brings the home page's content. */
-import { SITE_NAME } from '../data/site';
-import PageLayout from '../layouts/PageLayout.astro';
+import JsonLd from '../components/seo/JsonLd.astro';
+import EntryPage from '../layouts/EntryPage.astro';
+import { person } from '../lib/schema';
 ---
 
-<PageLayout
-  heading={SITE_NAME}
-  description="Fixed-scope AI audits for NGOs, charities and B Corps: a mapped publishing pipeline, a risk register and a draft policy your board can stand behind."
->
-  <p>The new site is being built.</p>
-</PageLayout>
+<EntryPage id="home">
+  <JsonLd slot="head" data={person(Astro.site!)} />
+</EntryPage>

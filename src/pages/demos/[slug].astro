@@ -1,0 +1,18 @@
+---
+import { render } from 'astro:content';
+import type { GetStaticPaths } from 'astro';
+import PageLayout from '../../layouts/PageLayout.astro';
+import { getPublished } from '../../lib/published';
+
+export const getStaticPaths = (async () => {
+  const demos = await getPublished('demos');
+  return demos.map((demo) => ({ params: { slug: demo.id }, props: { demo } }));
+}) satisfies GetStaticPaths;
+
+const { demo } = Astro.props;
+const { Content } = await render(demo);
+---
+
+<PageLayout title={demo.data.title} description={demo.data.description}>
+  <Content />
+</PageLayout>

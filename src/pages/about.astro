@@ -1,0 +1,9 @@
+---
+import JsonLd from '../components/seo/JsonLd.astro';
+import EntryPage from '../layouts/EntryPage.astro';
+import { person } from '../lib/schema';
+---
+
+<EntryPage id="about">
+  <JsonLd slot="head" data={person(Astro.site!)} />
+</EntryPage>
