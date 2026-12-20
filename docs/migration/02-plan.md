@@ -88,12 +88,16 @@
   - Monokai Dimmed: `monokai-dimmed`. Shiki does not bundle it, so the theme file is vendored in `src/theming/shiki/`.
   - High Contrast: `github-light-high-contrast` / `github-dark-high-contrast`
 - **Diagrams.** Colours are resolved from semantic tokens through a hidden element, because `light-dark()` values can't be read directly. Diagrams redraw on preset, mode, tint or system change.
+  - `src/lib/diagram-colours.ts` holds the colours. Fills are 10% to 19% of the accent over the sheet. The contrast gate tests text and points on the strongest.
+  - Quadrant charts are always solid: Mermaid 12.4.1 has no hand-drawn look for them. Flowcharts are hand-drawn.
+  - Each drawing carries its own background, so one drawn in a dark theme can still be read if the page is printed. The PDFs are drawn in Paper light.
+  - `npm run verify:diagrams` checks the colours in every look.
 - **Contrast gate.** Every preset and mode: text pairs need 4.5:1; focus rings, icons and control borders need 3:1. Any failure stops the build. Table borders need 2:1, our own rule, so the grid can be seen. Syntax colours must reach 4.5:1 in Paper and Default, light and dark. In the other presets they are reported but don't fail it, because several published themes have low-contrast comments.
 - **Known fixes for the gate.** Light callout titles for tip (3.08) and warning (2.98), GitHub Dimmed's link blue (4.33), and Monokai's grey (3.03) each need a small adjustment.
 
 ## 5. Build pipeline
 
-- `npm ci` → `astro check` → contrast check → `astro build` → `render-assets.mjs` → upload → deploy.
+- `npm ci` → contrast check, raw colours, stylelint, `astro check` → `astro build` → Chromium install → `render-assets.mjs` → upload → deploy.
 - `render-assets.mjs` serves `dist/` locally and drives Playwright. It finds papers by reading `dist/papers/*/`.
 - **PDFs:** force Paper and light before load, emulate print, wait for fonts, then wait until every `<diagram-view>` reports done. One failed diagram fails the build. Output: `dist/papers/<slug>.pdf`, A4, 2cm margins.
 - **OG image:** top of the home page at 1200×630, Paper light, saved as `dist/og.png`.
