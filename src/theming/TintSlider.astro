@@ -3,7 +3,8 @@
  * The tint control in the settings panel: a hue shift, where 0 is "Off".
  *
  * The slider covers only what the current preset allows, and moves in the steps
- * the contrast gate tests. If the tint is locked, nothing here ships.
+ * the contrast gate tests. A preset with too short a range disables it, with a
+ * note. If the tint is locked, nothing here ships.
  */
 import type { SiteThemeSettings } from './presets';
 import { TINT_STEP } from './tint';
@@ -19,8 +20,11 @@ const { tint } = Astro.props.settings;
   tint.policy === 'adjustable' && (
     <tint-slider>
       <div class="title">
-        <label for="theme-tint">Tint</label>
-        <span data-readout aria-hidden="true">Off</span>
+        <label for="theme-tint">Accent tint</label>
+        <span class="now" aria-hidden="true">
+          <span data-readout>Off</span>
+          <span class="swatch" />
+        </span>
       </div>
       <input type="range" id="theme-tint" min="0" max="0" step={TINT_STEP} value="0" aria-valuetext="Off" />
       <div class="scale" aria-hidden="true">
@@ -28,6 +32,7 @@ const { tint } = Astro.props.settings;
         <span data-scale="off" />
         <span data-scale="end" />
       </div>
+      <p class="note" role="status" />
       {/* Inside the condition, so a site with the tint locked does not ship it. */}
       <style is:inline>
         tint-slider {
@@ -53,8 +58,18 @@ const { tint } = Astro.props.settings;
             padding: 0;
           }
 
-          [data-readout] {
+          .now {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
             font-variant-numeric: tabular-nums;
+          }
+
+          .swatch {
+            width: 1rem;
+            height: 1rem;
+            border-radius: 50%;
+            background: var(--accent);
           }
 
           input {
@@ -63,6 +78,10 @@ const { tint } = Astro.props.settings;
             height: 1.5rem;
             accent-color: var(--accent);
             cursor: pointer;
+          }
+
+          input:disabled {
+            cursor: not-allowed;
           }
 
           .scale {

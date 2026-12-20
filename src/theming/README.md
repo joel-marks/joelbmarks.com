@@ -43,9 +43,21 @@ export const themeSettings = defineThemeSettings({
 
 ## The tint
 
-It turns the hue of the tokens in `TINTED_TOKENS` (`tint.ts`) and leaves everything else alone: page and text neutrals, status colours and code. At 0 no rule applies, and a preset shows exactly its own values. Print never uses the tint.
+Readers see it as **Accent tint**. Three lists in `tint.ts` say what it moves:
 
-`tint` in `presets.ts` is how far each preset can go before a colour pair fails the contrast gate. After changing a preset's colours, run `npm run tint:ranges` to measure it again. The build fails if the record is out of date.
+| List | What happens | Tokens |
+|---|---|---|
+| `TINTED_TOKENS` | The hue turns | `accent`, `accent-text`, `focus` |
+| `ACCENTED_TOKENS` | Neutral when off, the turned accent when on | Header rule, nav and contents markers, quote rule, hovered card and button borders, the two control icons |
+| `WASHED_TOKENS` | Some of the turned accent is mixed in | `heading`, `title`, `nav-fg`, `border`, `border-control` |
+
+Selected text also takes the accent. Never moved: page and surface backgrounds, body text, status and callout colours, and code. Text that is bold or dark but is not a heading uses `strong`, not `heading`, so it stays still.
+
+`WASH` in `tint.ts` sets how much accent the neutrals take: `wash-heading` 35%, `wash-nav` 25%, `wash-border` 25%, `wash-control` 20%. To change one for a single preset, add `wash: { 'wash-nav': 15 }` to it in `presets.ts`.
+
+At 0 no rule applies, and a preset shows exactly its own values. Print never uses the tint.
+
+`tint` in `presets.ts` is how far each preset can go before a colour pair fails the contrast gate. After changing a preset's colours or the wash, run `npm run tint:ranges` to measure it again. The build fails if the record is out of date. A preset with less than 60° in all (`TINT_MINIMUM`) has no tint: its slider is disabled and says so. If a wash pushes a preset under that, reduce its wash.
 
 Anything drawn with theme colours, such as a diagram, can redraw with `watchTheme()` from `theme-state.ts`. It runs after every change of preset, mode or tint.
 

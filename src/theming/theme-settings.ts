@@ -10,7 +10,7 @@ class ThemeSettingsElement extends HTMLElement {
     this.querySelector('[data-reset]')?.addEventListener('click', () => theme.reset());
 
     const modes = this.querySelector<HTMLFieldSetElement>('[data-setting="mode"]');
-    const status = this.querySelector('[role="status"]');
+    const status = this.querySelector('[data-mode-note]');
 
     watchTheme((state) => {
       // A single-mode preset disables the mode group and shows the mode in use.

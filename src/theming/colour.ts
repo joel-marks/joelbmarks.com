@@ -1,6 +1,6 @@
 /**
  * Colour maths, run at build time and in checks, never in the browser: WCAG
- * contrast, and the hue shift that `oklch(from …)` makes in CSS.
+ * contrast, and conversion to and from OKLCH, where the tint is worked out.
  *
  * Colours are `{ rgb, alpha }`, with `rgb` in gamma-encoded sRGB from 0 to 1.
  * Values outside that range are colours sRGB cannot show.
@@ -56,17 +56,21 @@ export function parse(hex: string): Colour {
   return { rgb: [r!, g!, b!], alpha };
 }
 
-export function toOklch({ rgb }: Colour) {
+export function toOklch({ rgb }: Colour): Oklch {
   const [l, a, b] = multiply(LMS_TO_LAB, each(multiply(RGB_TO_LMS, each(rgb, decode)), Math.cbrt));
   return { l, c: Math.hypot(a, b), h: ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360 };
 }
 
-/** `oklch(from colour l c calc(h + degrees))`, before any clipping. */
-export function shiftHue(colour: Colour, degrees: number): Colour {
-  const { l, c, h } = toOklch(colour);
-  const angle = ((h + degrees) * Math.PI) / 180;
+export interface Oklch {
+  l: number;
+  c: number;
+  h: number;
+}
+
+export function fromOklch({ l, c, h }: Oklch, alpha = 1): Colour {
+  const angle = (h * Math.PI) / 180;
   const lms = each(multiply(LAB_TO_LMS, [l, c * Math.cos(angle), c * Math.sin(angle)]), (v) => v ** 3);
-  return { ...colour, rgb: each(multiply(LMS_TO_RGB, lms), encode) };
+  return { rgb: each(multiply(LMS_TO_RGB, lms), encode), alpha };
 }
 
 /**

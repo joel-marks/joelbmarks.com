@@ -16,7 +16,7 @@
     // Storage is blocked: the default applies.
   }
 
-  /** The reader's choice, held within what the preset allows. The choice itself is kept. */
+  /** The reader's choice, held within what the preset allows, which may be 0 only. The choice itself is kept. */
   const current = () => {
     const [from, to] = ranges[theme.current().preset];
     return { value: Math.min(to, Math.max(from, chosen)), from, to };

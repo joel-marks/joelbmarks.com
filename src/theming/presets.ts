@@ -1,7 +1,8 @@
 import type { BundledTheme, ThemeRegistrationRaw } from 'shiki';
 import type { Mode, ResolvedMode, ThemeSettings } from './types.ts';
 import { formatTint } from './tint-format.ts';
-import { TINT_STEP } from './tint.ts';
+import { TINT_STEP, usableRange, WASH } from './tint.ts';
+import type { TintRange, Wash } from './tint.ts';
 import gruvboxLightPaper from './shiki/gruvbox-light-paper.json' with { type: 'json' };
 import minDarkDefault from './shiki/min-dark-default.json' with { type: 'json' };
 import minLightDefault from './shiki/min-light-default.json' with { type: 'json' };
@@ -25,8 +26,11 @@ interface Preset {
   /**
    * How far the tint may turn, in degrees either way from 0, before a pair fails
    * the contrast gate. Measured, not chosen: `npm run tint:ranges` writes it.
+   * Under TINT_MINIMUM in all, the preset offers no tint.
    */
-  tint: readonly [from: number, to: number];
+  tint: TintRange;
+  /** Shares of the accent that differ from WASH in tint.ts. */
+  wash?: Partial<Wash>;
 }
 
 /** Each id has a matching file in `presets/`. */
@@ -74,6 +78,8 @@ export type SiteThemeSettings = ThemeSettings<PresetId>;
 export const presetIds = Object.keys(presets) as PresetId[];
 export const modeLabels: Record<Mode, string> = { light: 'Light', dark: 'Dark', system: 'System' };
 
+export const presetWash = (id: PresetId): Wash => ({ ...WASH, ...(presets[id] as Preset).wash });
+
 export function presetModes(id: PresetId): ResolvedMode[] {
   return Object.keys(presets[id].code) as ResolvedMode[];
 }
@@ -86,10 +92,13 @@ export function defineThemeSettings(settings: SiteThemeSettings): SiteThemeSetti
       throw new Error(`Theme setting "${name}": default "${setting.default}" is not in its options.`);
     }
   }
-  const { label, tint: [from, to] } = presets[preset.default];
+  const { label, tint: measured } = presets[preset.default];
+  const [from, to] = usableRange(measured);
   if (!Number.isInteger(tint.default / TINT_STEP) || tint.default < from || tint.default > to) {
     throw new Error(
-      `Theme setting "tint": default ${tint.default} is not a multiple of ${TINT_STEP} within ${label}'s range, ${formatTint(from)} to ${formatTint(to)}.`,
+      from === to
+        ? `Theme setting "tint": ${label} has no tint, so the default must be 0.`
+        : `Theme setting "tint": default ${tint.default} is not a multiple of ${TINT_STEP} within ${label}'s range, ${formatTint(from)} to ${formatTint(to)}.`,
     );
   }
   return settings;

@@ -58,7 +58,7 @@ const showPanel = showPreset || tint.policy === 'adjustable';
           </fieldset>
         )}
 
-        {showMode && <p class="note" role="status" />}
+        {showMode && <p class="note" role="status" data-mode-note />}
         <TintSlider settings={settings} />
         <p class="note">Your choices are saved in this browser only.</p>
         <button type="button" class="reset" data-reset>
@@ -83,7 +83,7 @@ const showPanel = showPreset || tint.policy === 'adjustable';
             width: 2.5rem;
             height: 2.5rem;
             border-radius: var(--radius);
-            color: var(--heading);
+            color: var(--control-icon);
             cursor: pointer;
           }
 
