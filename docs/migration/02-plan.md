@@ -132,6 +132,11 @@ Each phase ends with a PR comment and stops for your review.
   - Accept when: the styleguide shows every component in every preset; pages match `_legacy/_rendered/` at 390, 768, 1440 and 1600px apart from agreed changes; keyboard use works throughout; `/styleguide/` is absent from `dist/`.
 - **Phase 5, content, pages and SEO (Sonnet 5.5).** Move content, apply approved copy, remove the struck-through sentence, add RSS, sitemap, JSON-LD and 404. Link Contact in the footer and make it indexable. Draft the `/privacy/` text for Joel's approval.
   - Accept when: a text comparison with the old pages shows only approved differences; a missing description fails the build; Joel has approved the privacy text; a future-dated test paper appears nowhere; no Hugo or PaperMod names remain in `src/`.
+- **Phase 5b, sign-off and UX revisions (Opus 5.5).** Joel approved the privacy text, and dropping the byline on About, Contact and the demos. Authors show on papers only.
+  - Contact is also the last item in the main nav. A mode button sits at the far right of the header and shares its state with the settings panel (`src/theming/theme-state.ts`).
+  - The contents button belongs to the paper's sheet, not the header.
+  - Sizes are in rem or em. `px` is only for 1px and 2px lines, focus rings and shadows. `npm run lint:css` enforces this in the build; `node scripts/check-sizes.mjs --list` lists what remains.
+  - On screens under 30rem, tables stack into labelled rows.
 - **Phase 6, diagrams, PDFs, OG image and workflow (Opus 5.5).** Draft the text alternatives for both diagrams for Joel's approval.
   - Accept when: both diagrams redraw in every preset; Joel has approved both text alternatives; Mermaid loads only on the paper; the PDF contains both diagrams; breaking one diagram fails the build; PR builds pass without deploying.
 - **Phase 7, final checks and cutover (Opus 5.5).**
