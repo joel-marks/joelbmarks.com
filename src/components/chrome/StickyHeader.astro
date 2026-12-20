@@ -1,0 +1,33 @@
+---
+/**
+ * Keeps the header at the top of the window.
+ *
+ * Publishes its measured height as `--header-height`, so anchors and drawers
+ * clear it at any width and text size.
+ */
+---
+
+<sticky-header data-print="hide"><slot /></sticky-header>
+
+<style>
+  sticky-header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: block;
+    border-bottom: 1px solid var(--header-rule);
+    background: var(--bg);
+  }
+</style>
+
+<script>
+  class StickyHeader extends HTMLElement {
+    connectedCallback() {
+      new ResizeObserver(() => {
+        document.documentElement.style.setProperty('--header-height', `${this.getBoundingClientRect().height}px`);
+      }).observe(this);
+    }
+  }
+
+  if (!customElements.get('sticky-header')) customElements.define('sticky-header', StickyHeader);
+</script>

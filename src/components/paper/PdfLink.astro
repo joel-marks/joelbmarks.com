@@ -1,0 +1,30 @@
+---
+/** Links to the PDF made from this paper after the build: /papers/<slug>.pdf */
+import DownloadSimple from 'phosphor-astro/DownloadSimple.astro';
+
+interface Props {
+  slug: string;
+}
+
+const { slug } = Astro.props;
+---
+
+<a href={`/papers/${slug}.pdf`} download>
+  <DownloadSimple width="1em" height="1em" aria-hidden="true" />
+  Download PDF
+</a>
+
+<style>
+  a {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    color: var(--muted);
+    font-family: var(--font-sans);
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: var(--heading);
+  }
+</style>

@@ -1,0 +1,78 @@
+/*
+ * GitHub: Light and Dark.
+ *
+ * Values from @primer/primitives 11.10.1 (MIT, GitHub Inc.): light, dark.
+ * `--table-border` is ours: Primer's own (#d1d9e0, #3d444d) is under 2:1.
+ */
+[data-theme='github'] {
+  /* Primitives: private to this file. */
+  --_light-canvas: #ffffff;
+  --_light-canvas-muted: #f6f8fa;
+  --_light-text: #1f2328;
+  --_light-text-muted: #59636e;
+  --_light-link: #0969da;
+  --_light-focus: #0969da;
+  --_light-border: #d1d9e0;
+  --_light-border-table: #9fa8b3;
+  --_light-border-strong: #818b98;
+  --_light-accent: #0969da;
+  --_light-on-accent: #ffffff;
+  --_light-info-bg: #ddf4ff;
+  --_light-green: #1a7f37;
+  --_light-green-bg: #dafbe1;
+  --_light-yellow: #9a6700;
+  --_light-yellow-bg: #fff8c5;
+  --_light-red: #d1242f;
+  --_light-red-bg: #ffebe9;
+  --_dark-canvas: #0d1117;
+  --_dark-canvas-muted: #151b23;
+  --_dark-text: #f0f6fc;
+  --_dark-text-muted: #9198a1;
+  --_dark-link: #4493f8;
+  --_dark-focus: #1f6feb;
+  --_dark-border: #3d444d;
+  --_dark-border-table: #4d545d;
+  --_dark-border-strong: #656c76;
+  --_dark-accent: #1f6feb;
+  --_dark-on-accent: #ffffff;
+  --_dark-info-bg: #388bfd1a;
+  --_dark-green: #3fb950;
+  --_dark-green-bg: #2ea04326;
+  --_dark-yellow: #d29922;
+  --_dark-yellow-bg: #bb800926;
+  --_dark-red: #f85149;
+  --_dark-red-bg: #f851491a;
+
+  /* Semantic tokens. */
+  --bg: light-dark(var(--_light-canvas), var(--_dark-canvas));
+  --surface: light-dark(var(--_light-canvas-muted), var(--_dark-canvas-muted));
+  --fg: light-dark(var(--_light-text), var(--_dark-text));
+  --heading: light-dark(var(--_light-text), var(--_dark-text));
+  --strong: light-dark(var(--_light-text), var(--_dark-text));
+  --muted: light-dark(var(--_light-text-muted), var(--_dark-text-muted));
+  --accent: light-dark(var(--_light-accent), var(--_dark-accent));
+  --accent-text: light-dark(var(--_light-link), var(--_dark-link));
+  --on-accent: light-dark(var(--_light-on-accent), var(--_dark-on-accent));
+  --border: light-dark(var(--_light-border), var(--_dark-border));
+  --border-control: light-dark(var(--_light-border-strong), var(--_dark-border-strong));
+  --table-border: light-dark(var(--_light-border-table), var(--_dark-border-table));
+  --focus: light-dark(var(--_light-focus), var(--_dark-focus));
+  --code-bg: light-dark(var(--_light-canvas-muted), var(--_dark-canvas-muted));
+  --code-fg: light-dark(var(--_light-text), var(--_dark-text));
+  --code-border: light-dark(var(--_light-border), var(--_dark-border));
+  --success: light-dark(var(--_light-green), var(--_dark-green));
+  --callout-note: light-dark(var(--_light-text-muted), var(--_dark-text-muted));
+  --callout-note-bg: light-dark(var(--_light-canvas-muted), var(--_dark-canvas-muted));
+  --callout-info: light-dark(var(--_light-link), var(--_dark-link));
+  --callout-info-bg: light-dark(var(--_light-info-bg), var(--_dark-info-bg));
+  --callout-tip: light-dark(var(--_light-green), var(--_dark-green));
+  --callout-tip-bg: light-dark(var(--_light-green-bg), var(--_dark-green-bg));
+  --callout-warning: light-dark(var(--_light-yellow), var(--_dark-yellow));
+  --callout-warning-bg: light-dark(var(--_light-yellow-bg), var(--_dark-yellow-bg));
+  --callout-danger: light-dark(var(--_light-red), var(--_dark-red));
+  --callout-danger-bg: light-dark(var(--_light-red-bg), var(--_dark-red-bg));
+}
+
+[data-theme='github'] .astro-code span {
+  color: light-dark(var(--shiki-github-light-default), var(--shiki-github-dark-default));
+}

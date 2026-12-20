@@ -1,0 +1,46 @@
+---
+/**
+ * The contact form, sent through OpenSendForm.
+ *
+ * Their script upgrades the form in place: it checks for spam with Cloudflare
+ * Turnstile, sends with fetch, and shows the result. Without it the form still
+ * posts to `action`. The script tag lives here, so only a page with this form
+ * loads it. styles/contact-form.css styles what the script adds.
+ */
+import { contactForm } from '../../data/site';
+import '../../styles/contact-form.css';
+import Button from '../content/Button.astro';
+import FormField from './FormField.astro';
+
+const { key, serviceUrl, scriptVersion } = contactForm;
+---
+
+<div class="contact-form">
+  <form
+    action={`${serviceUrl}/v1/form/${key}/submit`}
+    method="post"
+    data-osf-key={key}
+    data-osf-url={serviceUrl}
+  >
+    <FormField type="email" name="email" label="Your email" autocomplete="email" required />
+    <FormField type="textarea" name="message" label="Message" required />
+    {/* Honeypot, as OpenSendForm specifies it. */}
+    <input type="text" name="_osf_hp" style="display:none" aria-hidden="true" tabindex="-1" autocomplete="off" />
+    <div class="submit"><Button type="submit" variant="accent">Send</Button></div>
+  </form>
+</div>
+
+<script is:inline src={`${serviceUrl}/embed/osf.js?v=${scriptVersion}`} defer></script>
+
+<style>
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+    padding: clamp(1.1rem, 4vw, 1.75rem);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    font-family: var(--font-sans);
+  }
+</style>

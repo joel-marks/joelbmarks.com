@@ -1,0 +1,83 @@
+---
+import { SITE_NAME, legalLinks, navLinks, socialLinks } from '../../data/site';
+
+const groups = [navLinks, legalLinks, socialLinks];
+---
+
+<footer class="site-footer" data-print="hide">
+  <nav aria-label="Footer">
+    {
+      groups.map((links) => (
+        <ul>
+          {links.map(({ label, href }) => (
+            <li>
+              <a href={href}>{label}</a>
+            </li>
+          ))}
+        </ul>
+      ))
+    }
+  </nav>
+  <div class="credit">
+    <p>© {new Date().getFullYear()} <a href="/">{SITE_NAME}</a></p>
+    <p>Built with <a href="https://astro.build/">Astro</a></p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    display: grid;
+    gap: 1.5rem;
+    box-sizing: content-box;
+    width: calc(100% - 2 * var(--gutter));
+    max-width: var(--container-site);
+    margin-inline: auto;
+    padding: calc(var(--gutter) * 1.5) var(--gutter);
+    color: var(--muted);
+    font: 400 0.75rem/1.7 var(--font-sans);
+  }
+
+  nav {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  li,
+  p {
+    margin-bottom: 0.45rem;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+    text-underline-offset: 0.25rem;
+  }
+
+  a:hover {
+    color: var(--heading);
+    text-decoration: underline;
+    text-decoration-color: var(--nav-marker);
+  }
+
+  @media (min-width: 30rem) {
+    .site-footer,
+    nav {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    nav {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (min-width: 48.0625rem) {
+    .site-footer {
+      grid-template-columns: 3fr 1fr;
+    }
+
+    nav {
+      grid-column: auto;
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>

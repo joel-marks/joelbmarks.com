@@ -1,12 +1,48 @@
 {
-  "name": "joelbmarks-site",
+  "name": "joelbmarks.com",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Tooling for joelbmarks.com — CI paper-PDF generation (Hugo builds the site).",
+  "engines": {
+    "node": "26.x"
+  },
   "scripts": {
-    "generate-pdfs": "node scripts/generate-paper-pdfs.mjs"
+    "dev": "astro dev",
+    "check": "astro check",
+    "check:colors": "node scripts/check-raw-colors.mjs",
+    "check:contrast": "node scripts/check-contrast.mjs",
+    "tint:ranges": "node scripts/check-contrast.mjs --write",
+    "lint:css": "stylelint \"src/**/*.{css,astro}\" --max-warnings 0 && node scripts/check-sizes.mjs",
+    "build": "npm run check:colors && npm run lint:css && npm run check:contrast && astro build",
+    "render:assets": "node scripts/render-assets.mjs",
+    "preview": "astro preview",
+    "verify:theming": "node scripts/verify-theming.mjs",
+    "verify:tint": "node scripts/verify-tint.mjs",
+    "verify:config": "node scripts/verify-config.mjs",
+    "verify:components": "node scripts/verify-components.mjs",
+    "verify:pages": "node scripts/verify-pages.mjs",
+    "verify:diagrams": "node scripts/verify-diagrams.mjs"
+  },
+  "dependencies": {
+    "@astrojs/markdown-satteri": "0.5.0",
+    "@astrojs/mdx": "8.2.0",
+    "@astrojs/rss": "4.0.20",
+    "@astrojs/sitemap": "3.7.8",
+    "@tailwindcss/vite": "4.3.5",
+    "astro": "7.5.2",
+    "mermaid": "12.4.1",
+    "phosphor-astro": "2.1.0",
+    "satteri": "0.11.7",
+    "tailwindcss": "4.3.5"
   },
   "devDependencies": {
-    "playwright": "1.48.0"
+    "@astrojs/check": "0.9.12",
+    "@axe-core/playwright": "4.14.1",
+    "@types/node": "26.6.12",
+    "playwright": "1.66.1",
+    "postcss-html": "2.0.1",
+    "shiki": "4.6.1",
+    "stylelint": "18.2.0",
+    "typescript": "6.0.3"
   }
 }

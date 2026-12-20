@@ -1,0 +1,55 @@
+/*
+ * Print, and the PDFs made from papers: the text only, black on white,
+ * whatever theme is on screen. `!important` marks rules that must beat
+ * component styles or a theme.
+ */
+@page {
+  margin: 2cm;
+}
+
+@media print {
+  /* Light values from every preset that has them, and a white page. */
+  :root {
+    color-scheme: light !important;
+    --bg: Canvas !important;
+    --surface: Canvas !important;
+  }
+
+  /* Dark-only presets have no light values, so print them in black. */
+  :root:is([data-theme='github-dimmed'], [data-theme^='monokai']) {
+    --fg: CanvasText;
+    --heading: CanvasText;
+    --strong: CanvasText;
+    --muted: CanvasText;
+    --accent: CanvasText;
+    --accent-text: CanvasText;
+    --code-bg: Canvas;
+    --code-fg: CanvasText;
+    --callout-note: CanvasText;
+    --callout-info: CanvasText;
+    --callout-tip: CanvasText;
+    --callout-warning: CanvasText;
+    --callout-danger: CanvasText;
+
+    .astro-code span {
+      color: inherit;
+    }
+  }
+
+  [data-print='hide'],
+  .heading-anchor {
+    display: none !important;
+  }
+
+  .prose > * {
+    max-width: none !important;
+  }
+
+  :is(h1, h2, h3, h4, h5, h6) {
+    break-after: avoid;
+  }
+
+  :is(pre, figure, blockquote, tr) {
+    break-inside: avoid;
+  }
+}

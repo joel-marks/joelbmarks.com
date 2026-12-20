@@ -1,0 +1,104 @@
+---
+/**
+ * The tint control in the settings panel: a hue shift, where 0 is "Off".
+ *
+ * The slider covers only what the current preset allows, and moves in the steps
+ * the contrast gate tests. A preset with too short a range disables it, with a
+ * note. If the tint is locked, nothing here ships.
+ */
+import type { SiteThemeSettings } from './presets';
+import { TINT_STEP } from './tint';
+
+interface Props {
+  settings: SiteThemeSettings;
+}
+
+const { tint } = Astro.props.settings;
+---
+
+{
+  tint.policy === 'adjustable' && (
+    <tint-slider>
+      <div class="title">
+        <label for="theme-tint">Accent tint</label>
+        <span class="now" aria-hidden="true">
+          <span data-readout>Off</span>
+          <span class="swatch" />
+        </span>
+      </div>
+      <input type="range" id="theme-tint" min="0" max="0" step={TINT_STEP} value="0" aria-valuetext="Off" />
+      <div class="scale" aria-hidden="true">
+        <span data-scale="start" />
+        <span data-scale="off" />
+        <span data-scale="end" />
+      </div>
+      <p class="note" role="status" />
+      {/* Inside the condition, so a site with the tint locked does not ship it. */}
+      <style is:inline>
+        tint-slider {
+          /* Half the thumb, which is how far its centre stays from each end. */
+          --thumb-half: 0.5rem;
+
+          display: block;
+          margin: 0 0 1rem;
+
+          /* Without this the colours cannot shift, so the slider would do nothing. */
+          @supports not (color: oklch(from red l c h)) {
+            display: none;
+          }
+
+          .title {
+            display: flex;
+            justify-content: space-between;
+            color: var(--heading);
+            font-weight: 600;
+          }
+
+          .title label {
+            padding: 0;
+          }
+
+          .now {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-variant-numeric: tabular-nums;
+          }
+
+          .swatch {
+            width: 1rem;
+            height: 1rem;
+            border-radius: 50%;
+            background: var(--accent);
+          }
+
+          input {
+            display: block;
+            width: 100%;
+            height: 1.5rem;
+            accent-color: var(--accent);
+            cursor: pointer;
+          }
+
+          input:disabled {
+            cursor: not-allowed;
+          }
+
+          .scale {
+            position: relative;
+            display: flex;
+            justify-content: space-between;
+            color: var(--muted);
+            font-size: 0.8125rem;
+          }
+
+          [data-scale='off'] {
+            position: absolute;
+            inset-inline-start: calc(var(--thumb-half) + var(--zero, 0) * (100% - 2 * var(--thumb-half)));
+            translate: -50%;
+          }
+        }
+      </style>
+    </tint-slider>
+  )
+}

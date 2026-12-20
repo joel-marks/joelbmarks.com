@@ -1,0 +1,23 @@
+---
+/** A paper on its sheet. */
+import type { ComponentProps } from 'astro/types';
+import PaperSheet from '../components/paper/PaperSheet.astro';
+import BaseLayout from './BaseLayout.astro';
+
+interface Props extends ComponentProps<typeof PaperSheet> {
+  description: string;
+}
+
+const { description, ...paper } = Astro.props;
+---
+
+<BaseLayout
+  title={paper.title}
+  description={description}
+  type="article"
+  published={paper.published}
+  updated={paper.updated}
+>
+  <slot name="head" slot="head" />
+  <PaperSheet {...paper}><slot /></PaperSheet>
+</BaseLayout>

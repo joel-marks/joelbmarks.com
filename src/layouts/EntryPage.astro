@@ -1,0 +1,25 @@
+---
+/** A page of text from the `pages` collection, by id. */
+import { getEntry, render } from 'astro:content';
+import PageLayout from './PageLayout.astro';
+
+interface Props {
+  id: 'home' | 'about' | 'contact' | 'privacy' | 'papers' | 'demos';
+}
+
+const entry = await getEntry('pages', Astro.props.id);
+if (!entry) throw new Error(`No page called "${Astro.props.id}" in src/content/pages.`);
+const { Content } = await render(entry);
+const { title, heading, description, noindex } = entry.data;
+---
+
+<PageLayout
+  title={Astro.props.id === 'home' ? undefined : title}
+  heading={heading ?? title}
+  description={description}
+  noindex={noindex}
+>
+  <slot name="head" slot="head" />
+  <Content />
+  <slot slot="after" />
+</PageLayout>

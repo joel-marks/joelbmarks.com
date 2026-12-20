@@ -1,0 +1,10 @@
+---
+/** The sample paper in the real PaperLayout. */
+import PaperLayout from '../layouts/PaperLayout.astro';
+import { samplePaper } from './paper-data';
+import { Content } from './sample-paper.mdx';
+---
+
+<PaperLayout {...samplePaper} description="A sample paper.">
+  <Content />
+</PaperLayout>

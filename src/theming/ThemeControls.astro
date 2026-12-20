@@ -1,0 +1,29 @@
+---
+/**
+ * Every control a reader has over the theme: the settings panel, then the mode
+ * button. Both follow theme-state.ts. Each decides for itself whether to render.
+ * The script holds only what they need: see vite-plugin.ts.
+ */
+import ModeButton from './ModeButton.astro';
+import type { SiteThemeSettings } from './presets';
+import ThemeSettings from './ThemeSettings.astro';
+
+interface Props {
+  settings: SiteThemeSettings;
+}
+
+const { settings } = Astro.props;
+const adjustable = Object.values(settings).some(({ policy }) => policy === 'adjustable');
+---
+
+{
+  adjustable && (
+    <>
+      <ThemeSettings settings={settings} />
+      <ModeButton settings={settings} />
+      <script>
+        import 'virtual:theme-controls';
+      </script>
+    </>
+  )
+}

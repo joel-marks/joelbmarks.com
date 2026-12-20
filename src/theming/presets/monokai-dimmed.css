@@ -1,0 +1,62 @@
+/*
+ * Monokai Dimmed: dark only.
+ *
+ * Colours from VS Code's `theme-monokai-dimmed` (MIT, Microsoft Corporation).
+ * Each primitive names the theme key it comes from. The licence is in ../shiki/.
+ */
+:root[data-theme='monokai-dimmed'] {
+  color-scheme: dark;
+
+  /* Primitives: private to this file. */
+  --_canvas: #1e1e1e; /* editor.background */
+  --_canvas-raised: #272727; /* sideBar.background */
+  --_text: #c5c8c6; /* editor.foreground */
+  --_text-bright: #e3e3dd; /* terminal.ansiWhite */
+  --_grey: #9a9b99; /* comment */
+  --_border: #505050; /* tab.lastPinnedBorder */
+  --_border-table: #5d5d5d;
+  --_border-strong: #707070; /* list.activeSelectionBackground */
+  --_blue: #516cbf; /* was #3655b5: focusBorder, activityBarBadge.background */
+  --_on-blue: #ffffff; /* activityBar.foreground */
+  --_blue-text: #6998e6; /* was #6796e6: token.info-token */
+  --_green: #86b42b; /* terminal.ansiGreen */
+  --_yellow: #cd9731; /* token.warn-token */
+  --_red: #f66262; /* was #f44747: token.error-token */
+  --_blue-bg: #6796e614;
+  --_green-bg: #86b42b14;
+  --_yellow-bg: #cd973114;
+  --_red-bg: #f4474714;
+
+  /* Semantic tokens. */
+  --bg: var(--_canvas);
+  --surface: var(--_canvas-raised);
+  --fg: var(--_text);
+  --heading: var(--_text-bright);
+  --strong: var(--_text-bright);
+  --muted: var(--_grey);
+  --accent: var(--_blue);
+  --accent-text: var(--_blue-text);
+  --on-accent: var(--_on-blue);
+  --border: var(--_border);
+  --border-control: var(--_border-strong);
+  --table-border: var(--_border-table);
+  --focus: var(--_blue);
+  --code-bg: var(--_canvas);
+  --code-fg: var(--_text);
+  --code-border: var(--_border);
+  --success: var(--_green);
+  --callout-note: var(--_grey);
+  --callout-note-bg: var(--_canvas-raised);
+  --callout-info: var(--_blue-text);
+  --callout-info-bg: var(--_blue-bg);
+  --callout-tip: var(--_green);
+  --callout-tip-bg: var(--_green-bg);
+  --callout-warning: var(--_yellow);
+  --callout-warning-bg: var(--_yellow-bg);
+  --callout-danger: var(--_red);
+  --callout-danger-bg: var(--_red-bg);
+}
+
+[data-theme='monokai-dimmed'] .astro-code span {
+  color: var(--shiki-monokai-dimmed);
+}

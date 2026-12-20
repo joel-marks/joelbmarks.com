@@ -1,0 +1,59 @@
+---
+interface Props {
+  type: 'text' | 'email' | 'textarea';
+  name: string;
+  label: string;
+  required?: boolean;
+  rows?: number;
+  autocomplete?: 'email' | 'name';
+}
+
+const { type, name, label, required = false, rows = 7, autocomplete } = Astro.props;
+const id = `field-${name}`;
+---
+
+<div class="field">
+  <label for={id}>{label}</label>
+  {
+    type === 'textarea' ? (
+      <textarea id={id} name={name} rows={rows} required={required} />
+    ) : (
+      <input id={id} type={type} name={name} required={required} autocomplete={autocomplete} />
+    )
+  }
+</div>
+
+<style>
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  label {
+    color: var(--heading);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  input,
+  textarea {
+    width: 100%;
+    padding: 0.65rem 0.8rem;
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: var(--strong);
+    font: 400 0.95rem/1.5 var(--font-sans);
+  }
+
+  textarea {
+    min-height: 9rem;
+    resize: vertical;
+  }
+
+  :is(input, textarea):hover {
+    border-color: var(--button-border-hover);
+  }
+</style>

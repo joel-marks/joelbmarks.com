@@ -1,0 +1,22 @@
+---
+import Button from '../components/content/Button.astro';
+import PageLayout from '../layouts/PageLayout.astro';
+---
+
+<PageLayout title="Page not found" description="This page could not be found on joelbmarks.com." noindex>
+  <p>The page you were looking for isn't here. It may have moved, or the address may be mistyped.</p>
+  <p class="actions">
+    <Button href="/">Back to the home page</Button>
+    <a href="/papers/">Read the papers</a>
+  </p>
+</PageLayout>
+
+<style>
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+    margin-top: 2rem;
+  }
+</style>

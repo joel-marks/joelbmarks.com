@@ -1,86 +1,72 @@
-name: Deploy site to GitHub Pages
-
-# NOTE: This workflow did not previously exist in the repo. It was authored from
-# the "Deploy & domain" section of BRIEF.md (official GitHub Pages path:
-# configure-pages / upload-pages-artifact / deploy-pages; recursive submodule
-# checkout; Hugo extended; production baseURL). It additionally generates the
-# paper PDFs with headless Chromium between the Hugo build and the artifact upload.
-# Requires repo Settings → Pages → Source = "GitHub Actions".
+name: Build and deploy
 
 on:
   push:
     branches: [main]
+  # Builds and checks only. The deploy job does not run for pull requests.
+  pull_request:
   workflow_dispatch:
+  # Publishes papers and demos whose date has arrived. GitHub turns this off after
+  # 60 days without activity in the repository: turn it on again in the Actions tab.
+  schedule:
+    - cron: '17 5 * * *'
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-# Allow one concurrent deployment; don't cancel an in-progress production deploy.
-concurrency:
-  group: pages
-  cancel-in-progress: false
-
-defaults:
-  run:
-    shell: bash
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    env:
-      HUGO_VERSION: 0.160.1
-      HUGO_ENVIRONMENT: production
-      HUGO_ENV: production
-      SITE_BASEURL: https://joelbmarks.com
+    timeout-minutes: 15
     steps:
-      - name: Install Hugo CLI (extended)
-        run: |
-          wget -O "${{ runner.temp }}/hugo.deb" \
-            "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_extended_${HUGO_VERSION}_linux-amd64.deb"
-          sudo dpkg -i "${{ runner.temp }}/hugo.deb"
-
-      - name: Checkout (with theme submodule)
-        uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
-          submodules: recursive
-          fetch-depth: 0
+          # No step after this one needs the repository token.
+          persist-credentials: false
 
-      - name: Setup Pages
-        id: pages
-        uses: actions/configure-pages@v6
-
-      - name: Setup Node
-        uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version-file: .nvmrc
+          cache: npm
 
-      - name: Install Playwright Chromium
-        run: |
-          npm install
-          npx playwright install --with-deps chromium
+      - run: npm ci
 
-      - name: Build with Hugo
-        run: hugo --gc --minify --baseURL "${SITE_BASEURL}/"
+      - name: Contrast gate
+        run: npm run check:contrast
+      - name: Raw colours
+        run: npm run check:colors
+      - name: Stylelint and sizes
+        run: npm run lint:css
+      - name: Types
+        run: npm run check
 
-      # Generate the paper PDFs into public/papers/<slug>.pdf so they ship in the
-      # deploy. Must run after the Hugo build and before the artifact upload.
-      - name: Generate paper PDFs (headless Chromium)
-        run: node scripts/generate-paper-pdfs.mjs
+      - name: Build
+        run: npx astro build
 
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v5
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: PDFs and share image
+        run: npm run render:assets
+
+      - uses: actions/upload-pages-artifact@v5
         with:
-          path: ./public
+          path: dist
 
   deploy:
     needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    # One deployment at a time. A running one is never cancelled.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
+      - id: deployment
         uses: actions/deploy-pages@v5

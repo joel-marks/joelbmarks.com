@@ -1,0 +1,78 @@
+---
+/**
+ * Theme tags for <head>. Place it before any stylesheet or other script.
+ *
+ * Always writes `theme-color` for each mode. Writes the inline script only
+ * when a reader can change something, and the tint's script only when the tint is
+ * one of those things. A locked tint becomes plain colours, or nothing at 0.
+ */
+import type { PresetId, SiteThemeSettings } from './presets';
+import { presetTokens } from './preset-tokens';
+import { presets, presetWash } from './presets';
+import headScript from './head-script.js?raw';
+import { holdTint, lockedTintCss, TINT_LIMIT, TINT_STEP, tintCss, usableRange } from './tint';
+import tintScript from './tint-head.js?raw';
+
+interface Props {
+  settings: SiteThemeSettings;
+}
+
+const { settings } = Astro.props;
+const { preset, mode, tint } = settings;
+const adjustable = Object.values(settings).some(({ policy }) => policy === 'adjustable');
+
+const pageColours = (id: PresetId) =>
+  Object.fromEntries(Object.entries(presetTokens(id)).map(([m, tokens]) => [m, tokens['bg']!]));
+
+const themeColour = (m: 'light' | 'dark') => {
+  const colours = pageColours(preset.default);
+  return colours[mode.default === 'system' ? m : mode.default] ?? Object.values(colours)[0];
+};
+
+const reachable = preset.policy === 'adjustable' ? preset.options : [preset.default];
+const config = {
+  preset: {
+    key: preset.policy === 'adjustable' && 'theme-preset',
+    options: preset.options,
+    fallback: preset.default,
+  },
+  mode: {
+    key: mode.policy === 'adjustable' && 'theme-mode',
+    options: mode.options,
+    fallback: mode.default,
+  },
+  presets: Object.fromEntries(
+    reachable.map((id) => [id, { label: presets[id].label, colours: pageColours(id) }]),
+  ),
+};
+
+const tintConfig = {
+  key: 'theme-tint',
+  fallback: tint.default,
+  limit: TINT_LIMIT,
+  step: TINT_STEP,
+  ranges: Object.fromEntries(reachable.map((id) => [id, usableRange(presets[id].tint)])),
+};
+
+const tintRules = reachable
+  .map((id) =>
+    tint.policy === 'adjustable'
+      ? tintCss(id, presetTokens(id), presetWash(id))
+      : lockedTintCss(id, presetTokens(id), presetWash(id), holdTint(tint.default, presets[id].tint)),
+  )
+  .join('');
+---
+
+{
+  (['light', 'dark'] as const).map((m) => (
+    <meta
+      name="theme-color"
+      content={themeColour(m)}
+      media={`(prefers-color-scheme: ${m})`}
+      data-mode={m}
+    />
+  ))
+}
+{adjustable && <script is:inline data-config={JSON.stringify(config)} set:html={headScript} />}
+{tintRules && <style is:inline set:html={tintRules}></style>}
+{tint.policy === 'adjustable' && <script is:inline data-config={JSON.stringify(tintConfig)} set:html={tintScript} />}

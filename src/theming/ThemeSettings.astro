@@ -1,0 +1,175 @@
+---
+/**
+ * The reader's display settings: a button that opens a panel of radio groups,
+ * and the tint slider.
+ *
+ * Locked settings render no group. If the preset and the tint are both locked,
+ * nothing renders: the mode has its own button.
+ * Without JavaScript the element is gone, because it could do nothing. Until
+ * its script runs it keeps its place, so the header does not move.
+ */
+import Palette from 'phosphor-astro/Palette.astro';
+import type { SiteThemeSettings } from './presets';
+import { modeLabels, presets } from './presets';
+import CopyConfig from './CopyConfig.astro';
+import TintSlider from './TintSlider.astro';
+
+interface Props {
+  settings: SiteThemeSettings;
+}
+
+const { settings } = Astro.props;
+const { preset, mode, tint } = settings;
+const showPreset = preset.policy === 'adjustable';
+const showMode = mode.policy === 'adjustable';
+// The mode button is enough for the mode alone.
+const showPanel = showPreset || tint.policy === 'adjustable';
+---
+
+{
+  showPanel && (
+    <theme-settings>
+      <button type="button" class="trigger" popovertarget="theme-panel" aria-label="Display settings">
+        <Palette width="1.25rem" height="1.25rem" aria-hidden="true" />
+      </button>
+
+      <div id="theme-panel" class="panel" popover role="dialog" aria-label="Display settings">
+        {showPreset && (
+          <fieldset data-setting="preset">
+            <legend>Theme</legend>
+            {preset.options.map((id) => (
+              <label>
+                <input type="radio" name="theme-preset" value={id} />
+                {presets[id].label}
+              </label>
+            ))}
+          </fieldset>
+        )}
+
+        {showMode && (
+          <fieldset data-setting="mode">
+            <legend>Mode</legend>
+            {mode.options.map((id) => (
+              <label>
+                <input type="radio" name="theme-mode" value={id} />
+                {modeLabels[id]}
+              </label>
+            ))}
+          </fieldset>
+        )}
+
+        {showMode && <p class="note" role="status" data-mode-note />}
+        <TintSlider settings={settings} />
+        <p class="note">Your choices are saved in this browser only.</p>
+        <button type="button" class="reset" data-reset>
+          Reset and clear
+        </button>
+        <CopyConfig settings={settings} />
+      </div>
+      {/* Inside the condition, so a locked site does not ship it. */}
+      <style is:inline>
+        theme-settings {
+          &:not(:defined) {
+            visibility: hidden;
+          }
+
+          @media (scripting: none) {
+            display: none;
+          }
+
+          .trigger {
+            display: grid;
+            place-items: center;
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: var(--radius);
+            color: var(--control-icon);
+            cursor: pointer;
+          }
+
+          .trigger:hover {
+            color: var(--muted);
+          }
+
+          .reset {
+            padding: 0.6rem 1.1rem;
+            border: 1px solid var(--button-border);
+            border-radius: var(--radius);
+            background: var(--button-bg);
+            color: var(--button-fg);
+            font: 500 0.95rem/1.2 var(--font-sans);
+            cursor: pointer;
+          }
+
+          .reset:hover {
+            border-color: var(--button-border-hover);
+          }
+
+          .panel {
+            position: fixed;
+            /* The page can place the panel by setting --panel-top and --panel-right. */
+            inset: var(--panel-top, 1rem) var(--panel-right, 1rem) auto auto;
+            width: min(18rem, calc(100vw - 2rem));
+            max-height: calc(100dvh - var(--panel-top, 1rem) - 1rem);
+            margin: 0;
+            padding: 1.25rem;
+            overflow-y: auto;
+            border: 1px solid var(--panel-border);
+            border-radius: var(--radius);
+            background: var(--panel-bg);
+            color: var(--panel-fg);
+            font: 400 0.95rem/1.5 var(--font-sans);
+          }
+
+          fieldset {
+            margin: 0 0 1rem;
+            padding: 0;
+            border: 0;
+          }
+
+          legend {
+            padding: 0;
+            color: var(--heading);
+            font-weight: 600;
+          }
+
+          label {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.25rem 0;
+            cursor: pointer;
+          }
+
+          fieldset:disabled label {
+            color: var(--muted);
+            cursor: not-allowed;
+          }
+
+          input[type='radio'] {
+            width: 1.1rem;
+            height: 1.1rem;
+            margin: 0;
+            accent-color: var(--accent);
+          }
+
+          .note {
+            margin: 0 0 0.75rem;
+            color: var(--muted);
+            font-size: 0.85rem;
+          }
+
+          .note:empty {
+            display: none;
+          }
+
+          @media (prefers-reduced-motion: no-preference) {
+            .reset {
+              transition: border-color 0.2s ease;
+            }
+          }
+        }
+      </style>
+    </theme-settings>
+  )
+}
