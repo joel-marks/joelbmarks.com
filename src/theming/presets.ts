@@ -1,8 +1,8 @@
 import type { BundledTheme, ThemeRegistrationRaw } from 'shiki';
 import type { Mode, ResolvedMode, ThemeSettings } from './types.ts';
 import { formatTint } from './tint-format.ts';
-import { TINT_STEP, usableRange, WASH } from './tint.ts';
-import type { TintRange, Wash } from './tint.ts';
+import { TINT_CHROMA, TINT_STEP, usableRange } from './tint.ts';
+import type { TintRange } from './tint.ts';
 import gruvboxLightPaper from './shiki/gruvbox-light-paper.json' with { type: 'json' };
 import minDarkDefault from './shiki/min-dark-default.json' with { type: 'json' };
 import minLightDefault from './shiki/min-light-default.json' with { type: 'json' };
@@ -29,8 +29,8 @@ interface Preset {
    * Under TINT_MINIMUM in all, the preset offers no tint.
    */
   tint: TintRange;
-  /** Shares of the accent that differ from WASH in tint.ts. */
-  wash?: Partial<Wash>;
+  /** The most chroma a neutral takes under a tint, if not TINT_CHROMA in tint.ts. */
+  tintChroma?: number;
 }
 
 /** Each id has a matching file in `presets/`. */
@@ -78,7 +78,7 @@ export type SiteThemeSettings = ThemeSettings<PresetId>;
 export const presetIds = Object.keys(presets) as PresetId[];
 export const modeLabels: Record<Mode, string> = { light: 'Light', dark: 'Dark', system: 'System' };
 
-export const presetWash = (id: PresetId): Wash => ({ ...WASH, ...(presets[id] as Preset).wash });
+export const presetTintChroma = (id: PresetId): number => (presets[id] as Preset).tintChroma ?? TINT_CHROMA;
 
 export function presetModes(id: PresetId): ResolvedMode[] {
   return Object.keys(presets[id].code) as ResolvedMode[];

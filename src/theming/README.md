@@ -43,21 +43,22 @@ export const themeSettings = defineThemeSettings({
 
 ## The tint
 
-Readers see it as **Accent tint**. Three lists in `tint.ts` say what it moves:
+Readers see it as **Accent tint**. Two lists in `tint.ts` say what it moves:
 
 | List | What happens | Tokens |
 |---|---|---|
 | `TINTED_TOKENS` | The hue turns | `accent`, `accent-text`, `focus` |
-| `ACCENTED_TOKENS` | Neutral when off, the turned accent when on | Header rule, nav and contents markers, quote rule, hovered card and button borders, the two control icons |
-| `WASHED_TOKENS` | Some of the turned accent is mixed in | `heading`, `title`, `nav-fg`, `border`, `border-control` |
+| `NEUTRAL_TOKENS` | Neutral when off. When on, they keep that lightness and take the turned accent's hue | `heading`, `title`, `nav-fg`, `border`, `border-control`, header rule, nav and contents markers, quote rule, hovered card and button borders, the two control icons |
 
 Selected text also takes the accent. Never moved: page and surface backgrounds, body text, status and callout colours, and code. Text that is bold or dark but is not a heading uses `strong`, not `heading`, so it stays still.
 
-`WASH` in `tint.ts` sets how much accent the neutrals take: `wash-heading` 35%, `wash-nav` 25%, `wash-border` 25%, `wash-control` 20%. To change one for a single preset, add `wash: { 'wash-nav': 15 }` to it in `presets.ts`.
+`TINT_CHROMA` in `tint.ts`, 0.03, caps how much colour the neutrals take. It is the CSS variable `--tint-chroma`. To change it for a single preset, add `tintChroma: 0.02` to it in `presets.ts`.
+
+The lightness gate, in `scripts/check-contrast.mjs`, fails the build if a neutral moves more than 0.03 OKLCH L (`LIGHTNESS_TOLERANCE`) from its lightness at 0. So turning the tint on never makes a line or heading jump in brightness.
 
 At 0 no rule applies, and a preset shows exactly its own values. Print never uses the tint.
 
-`tint` in `presets.ts` is how far each preset can go before a colour pair fails the contrast gate. After changing a preset's colours or the wash, run `npm run tint:ranges` to measure it again. The build fails if the record is out of date. A preset with less than 60° in all (`TINT_MINIMUM`) has no tint: its slider is disabled and says so. If a wash pushes a preset under that, reduce its wash.
+`tint` in `presets.ts` is how far each preset can go before a colour pair fails the contrast gate. After changing a preset's colours or the chroma, run `npm run tint:ranges` to measure it again. The build fails if the record is out of date. A preset with less than 60° in all (`TINT_MINIMUM`) has no tint: its slider is disabled and says so. If the chroma pushes a preset under that, reduce its `tintChroma`.
 
 Anything drawn with theme colours, such as a diagram, can redraw with `watchTheme()` from `theme-state.ts`. It runs after every change of preset, mode or tint.
 

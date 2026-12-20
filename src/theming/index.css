@@ -25,7 +25,7 @@
 
 /*
  * Component tokens point only at semantic tokens. While a tint is on, tint.ts
- * moves the ones in its lists to the accent, or washes them with it.
+ * gives the ones in its lists the accent's hue, at the lightness they have here.
  */
 :root {
   --title: var(--fg);

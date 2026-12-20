@@ -3,14 +3,14 @@
  *
  * The heart of it: at 0, every colour equals that of a build without the slider,
  * and at every other angle only the listed tokens move, to the colours the
- * contrast gate predicted. Presets with too short a range must offer no tint.
+ * contrast gate predicted, with neutrals as light as they were. Presets with too short a range must offer no tint.
  */
 import { join } from 'node:path';
 import { dev } from 'astro';
-import { inSrgb, screens } from '../src/theming/colour.ts';
-import { presetIds, presetModes, presets, presetWash } from '../src/theming/presets.ts';
+import { inSrgb, screens, toOklch } from '../src/theming/colour.ts';
+import { presetIds, presetModes, presets, presetTintChroma } from '../src/theming/presets.ts';
 import { formatTint } from '../src/theming/tint-format.ts';
-import { MOVED_TOKENS, TINT_STEP, tintedPalette, usableRange } from '../src/theming/tint.ts';
+import { LIGHTNESS_TOLERANCE, MOVED_TOKENS, NEUTRAL_TOKENS, TINT_STEP, tintedPalette, usableRange } from '../src/theming/tint.ts';
 import {
   browser, computedTokens, differences, filesWith, finish, mayMove, near, open, paintedColours, report, root, serve, settings,
   tintTerms, tokenNames, tokens, withSettings,
@@ -30,7 +30,7 @@ const angles = (id) => {
 const hasTint = (id) => angles(id).length > 1;
 /** Any angle the preset allows, or one it must ignore. */
 const someAngle = (id) => angles(id).find(Boolean) ?? 120;
-const predicted = (id, mode, angle) => tintedPalette(tokens(id, mode), angle, presetWash(id));
+const predicted = (id, mode, angle) => tintedPalette(tokens(id, mode), angle, presetTintChroma(id));
 const eightBit = (colour) => screens.srgb(colour).rgb.map((value) => Math.round(value * 255));
 
 await Promise.all([
@@ -79,6 +79,8 @@ await Promise.all([
     const wrong = [];
     let checked = 0;
     let outside = 0;
+    let drift = 0;
+    const lightness = (pixel) => toOklch({ rgb: pixel.map((value) => value / 255), alpha: 1 }).l;
     /** Code and callout colours as rendered, and the tinted tokens as 8-bit sRGB. */
     const look = () =>
       page.evaluate((tinted) => {
@@ -119,12 +121,16 @@ await Promise.all([
           if (!inSrgb(shifted)) outside++;
           const expected = eightBit(shifted);
           if (!near(now.pixels[i], expected)) wrong.push(`${at}: ${name} is ${now.pixels[i]}, the gate expects ${expected}`);
+          if (!(name in NEUTRAL_TOKENS)) return;
+          const jump = Math.abs(lightness(now.pixels[i]) - lightness(base.pixels[i]));
+          drift = Math.max(drift, jump);
+          if (jump > LIGHTNESS_TOLERANCE) wrong.push(`${at}: ${name} changes lightness by ${jump.toFixed(3)}`);
         });
         checked++;
       }
     }
     report(!wrong.length, 'every angle: only the listed tokens move, to the colours the gate tested',
-      wrong.slice(0, 10).join('; ') || `${checked} angles, ${outside} colours outside sRGB; status and code colours unchanged`);
+      wrong.slice(0, 10).join('; ') || `${checked} angles, ${outside} colours outside sRGB, neutrals within ${drift.toFixed(3)} of their lightness; status and code colours unchanged`);
 
     // The styleguide's own demo.
     await page.evaluate(() => { window.siteTheme.set('preset', 'paper'); window.siteTheme.tint.set(0); });
@@ -213,23 +219,23 @@ await Promise.all([
     const { context, page } = await open({ viewport: { width: 1600, height: 900 }, reducedMotion: 'reduce' });
     const paper = '/papers/capability-first-framework/';
     const wearing = [
-      ['header rule', '/', 'sticky-header', 'borderBottomColor', 'accent'],
-      ['current nav link', '/papers/', '.links [aria-current]', 'textDecorationColor', 'accent'],
-      ['hovered nav link', '/', '.links a', 'textDecorationColor', 'accent', 'hover'],
+      ['header rule', '/', 'sticky-header', 'borderBottomColor', 'header-rule'],
+      ['current nav link', '/papers/', '.links [aria-current]', 'textDecorationColor', 'nav-marker'],
+      ['hovered nav link', '/', '.links a', 'textDecorationColor', 'nav-marker', 'hover'],
       ['nav text', '/', '.links a', 'color', 'nav-fg'],
       ['logo', '/', '.logo', 'color', 'nav-fg'],
-      ['hovered footer link', '/', '.site-footer a', 'textDecorationColor', 'accent', 'hover'],
-      ['settings button', '/', '.trigger', 'color', 'accent'],
-      ['mode button', '/', 'mode-button button', 'color', 'accent'],
+      ['hovered footer link', '/', '.site-footer a', 'textDecorationColor', 'nav-marker', 'hover'],
+      ['settings button', '/', '.trigger', 'color', 'control-icon'],
+      ['mode button', '/', 'mode-button button', 'color', 'control-icon'],
       ['selected text', '/', 'main p', 'backgroundColor', 'accent', '::selection'],
       ['heading', '/', 'main h1', 'color', 'heading'],
       ['card outline', '/papers/', '.card', 'borderTopColor', 'border'],
-      ['hovered card', '/papers/', '.card', 'borderTopColor', 'accent', 'hover'],
+      ['hovered card', '/papers/', '.card', 'borderTopColor', 'card-border-hover', 'hover'],
       ['form field', '/contact/', '.field input', 'borderTopColor', 'border-control'],
-      ['hovered form field', '/contact/', '.field input', 'borderTopColor', 'accent', 'hover'],
+      ['hovered form field', '/contact/', '.field input', 'borderTopColor', 'button-border-hover', 'hover'],
       ['paper title', paper, '.sheet h1', 'color', 'title'],
       ['paper outline', paper, '.sheet', 'borderTopColor', 'border'],
-      ['current contents link', paper, '#paper-contents [aria-current]', 'color', 'accent-text'],
+      ['current contents link', paper, '#paper-contents [aria-current]', 'color', 'toc-marker'],
       // Never tinted.
       ['page', '/', 'html', 'backgroundColor', 'bg'],
       ['body text', '/', 'main p', 'color', 'fg'],
