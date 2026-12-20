@@ -41,6 +41,11 @@ if (!alt?.trim()) throw new Error('A <Diagram> needs `alt`: what it shows, in wo
     print-color-adjust: exact;
   }
 
+  /* Mermaid's arrows have a class called `transition`, which is also a Tailwind utility. */
+  diagram-view :global(svg *) {
+    transition: none;
+  }
+
   /* Half a page at most, so a diagram rarely leaves a gap by moving to the next. */
   @media print {
     diagram-view :global(svg) {

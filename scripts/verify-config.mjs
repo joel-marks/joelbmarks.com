@@ -19,7 +19,7 @@ const parts = {
   panel: ['<theme-settings', 'theme-panel', '"theme-settings"', '`theme-settings`', "'theme-settings'"],
   'mode button': ['<mode-button', '"mode-button"', '`mode-button`', "'mode-button'"],
   'tint code': tintTerms,
-  'head script': ['siteTheme', 'data-config', 'themechange'],
+  'head script': ['siteTheme', 'data-config', "new Event('themechange')"],
   storage: ['localStorage', 'theme-preset', 'theme-mode', 'theme-tint'],
 };
 const ships = (folder) => Object.keys(parts).filter((part) => filesWith(folder, parts[part]).length);
