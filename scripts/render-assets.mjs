@@ -57,7 +57,10 @@ async function visit(path, options) {
 const fontsReady = (page) =>
   page.evaluate(async () => {
     await document.fonts.ready;
-    const failed = [...document.fonts].filter(({ status }) => status === 'error').map(({ family }) => family);
+    // Astro's fallback faces name a font on the computer, which may not have it.
+    const failed = [...document.fonts]
+      .filter(({ family, status }) => status === 'error' && !/fallback/i.test(family))
+      .map(({ family }) => family);
     if (failed.length) throw new Error(`Fonts failed: ${failed}`);
   });
 

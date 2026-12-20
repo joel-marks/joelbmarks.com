@@ -92,9 +92,10 @@ if (!alt?.trim()) throw new Error('A <Diagram> needs `alt`: what it shows, in wo
     async draw() {
       try {
         const { default: mermaid } = await import('mermaid');
-        // Mermaid measures the text, so the font must be there first.
+        // Mermaid measures the text, so the web font must be there first. Only the first
+        // family: its fallback is a font on the reader's computer, which may not have it.
         const { fontFamily } = getComputedStyle(this);
-        await document.fonts.load(`1rem ${fontFamily}`);
+        await document.fonts.load(`1rem ${fontFamily.split(',')[0]}`).catch(() => {});
         // A quadrant chart has a fixed size. Fitted to the column, its text stays readable on phones.
         const width = Math.min(500, this.clientWidth);
         const label = Math.min(16, width / 24);

@@ -138,6 +138,14 @@ async function accessibility(mode) {
   report(!violations.length && names === 2, `axe, paper page in Paper ${mode}`, violations.map(({ id }) => id).join() || '0 violations, 2 text alternatives');
   await context.close();
 }
+async function missingFonts() {
+  const { context, page } = await open();
+  await page.route(/\.woff2/, (route) => route.abort());
+  await page.goto(origin + paper);
+  await drawn(page);
+  report(true, 'diagrams are drawn even if no font loads');
+  await context.close();
+}
 async function fallback() {
   const { context, page } = await open();
   await page.route(/mermaid/i, (route) => route.abort());
@@ -147,7 +155,7 @@ async function fallback() {
   await context.close();
 }
 
-await Promise.all([everyLook(), systemChange(), whoLoadsMermaid(), accessibility('light'), accessibility('dark'), fallback()]);
+await Promise.all([everyLook(), systemChange(), whoLoadsMermaid(), accessibility('light'), accessibility('dark'), missingFonts(), fallback()]);
 await browser.close();
 close();
 finish('diagram');
