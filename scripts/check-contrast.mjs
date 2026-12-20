@@ -7,17 +7,18 @@
  * and Default. Other presets use code themes as published, so theirs are only
  * reported.
  *
- * Then the tint: every pair again at every step of the hue shift, as an sRGB and
+ * Then the tint: every pair again at every step of the hue shift, with headings,
+ * nav text and borders washed by the turned accent, as an sRGB and
  * as a wide-gamut screen would show it. Each preset's safe range is the run of
  * passing steps around 0, in all its modes. It is recorded in presets.ts as
  * `tint`. A record that differs from the sweep fails. `--write` updates it.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { bundledThemes } from 'shiki';
-import { contrast, flatten, parse, screens, shiftHue } from '../src/theming/colour.ts';
-import { customCodeThemes, presetIds, presetModes, presets } from '../src/theming/presets.ts';
+import { contrast, flatten, parse, screens } from '../src/theming/colour.ts';
+import { customCodeThemes, presetIds, presetModes, presets, presetWash } from '../src/theming/presets.ts';
 import { formatTint } from '../src/theming/tint-format.ts';
-import { TINT_LIMIT, TINT_STEP, TINTED_TOKENS } from '../src/theming/tint.ts';
+import { TINT_LIMIT, TINT_MINIMUM, TINT_STEP, tintedPalette, usableRange } from '../src/theming/tint.ts';
 import { readTokens } from '../src/theming/tokens.ts';
 
 const TEXT = 4.5;
@@ -29,12 +30,13 @@ const CALLOUTS = ['note', 'info', 'tip', 'warning', 'danger'];
 /** [foreground, background, minimum, what sits behind a translucent background] */
 const pairs = [
   ...['bg', 'surface'].flatMap((bg) => [
-    ...['fg', 'heading', 'muted', 'accent-text'].map((fg) => [fg, bg, TEXT]),
+    ...['fg', 'strong', 'heading', 'title', 'nav-fg', 'muted', 'accent-text'].map((fg) => [fg, bg, TEXT]),
     ...['accent', 'border-control', 'focus'].map((fg) => [fg, bg, GRAPHIC]),
     ['table-border', bg, TABLE],
-    ['heading', 'quote-bg', TEXT, bg],
+    ['strong', 'quote-bg', TEXT, bg],
     ...CALLOUTS.flatMap((name) => [
       [`callout-${name}`, `callout-${name}-bg`, TEXT, bg],
+      ['strong', `callout-${name}-bg`, TEXT, bg],
       ['heading', `callout-${name}-bg`, TEXT, bg],
       ['accent-text', `callout-${name}-bg`, TEXT, bg],
     ]),
@@ -48,14 +50,9 @@ const pairs = [
   ['success', 'code-bg', GRAPHIC],
 ];
 
-/** Every colour the pairs name, with the tint turned by `degrees`. At 0 nothing is converted. */
-function palette(tokens, degrees = 0) {
-  const colours = Object.fromEntries(
-    Object.entries(tokens).map(([name, hex]) => {
-      const colour = parse(hex);
-      return [name, degrees && TINTED_TOKENS.includes(name) ? shiftHue(colour, degrees) : colour];
-    }),
-  );
+/** Every colour the pairs name, with the tint turned by `degrees`. */
+function palette(tokens, degrees, wash) {
+  const colours = tintedPalette(tokens, degrees, wash);
   // Quotes in papers sit on a wash of the accent. See prose.css.
   return { ...colours, 'quote-bg': { ...colours.accent, alpha: 0.08 } };
 }
@@ -68,20 +65,20 @@ const measure = (colours) =>
   }));
 
 /** The worst failing pair at this angle, on any screen, or nothing. */
-const worstFailure = (tokens, degrees) =>
+const worstFailure = (tokens, degrees, wash) =>
   Object.values(screens)
     .flatMap((screen) => {
-      const shown = Object.entries(palette(tokens, degrees)).map(([name, colour]) => [name, screen(colour)]);
+      const shown = Object.entries(palette(tokens, degrees, wash)).map(([name, colour]) => [name, screen(colour)]);
       return measure(Object.fromEntries(shown));
     })
     .filter(({ ratio, minimum }) => ratio < minimum)
     .sort((a, b) => a.ratio / a.minimum - b.ratio / b.minimum)[0];
 
 /** Walks from 0 one way until a mode fails. */
-function reach(modes, direction) {
+function reach(modes, direction, wash) {
   for (let angle = TINT_STEP; angle <= TINT_LIMIT; angle += TINT_STEP) {
     for (const [mode, tokens] of modes) {
-      const failure = worstFailure(tokens, angle * direction);
+      const failure = worstFailure(tokens, angle * direction, wash);
       if (!failure) continue;
       const why = `${formatTint(angle * direction)} fails in ${mode}: ${failure.name} ${failure.ratio.toFixed(2)}, needs ${failure.minimum}`;
       return { to: (angle - TINT_STEP) * direction || 0, why };
@@ -120,7 +117,7 @@ for (const id of presetIds) {
       failures++;
     }
 
-    const results = measure(palette(tokens));
+    const results = measure(palette(tokens, 0));
     const failed = results.filter(({ ratio, minimum }) => ratio < minimum);
     for (const { name, ratio, minimum } of failed) {
       console.error(`FAIL  ${id} ${mode}: ${name}: ${ratio.toFixed(2)}, needs ${minimum}`);
@@ -143,7 +140,8 @@ for (const id of presetIds) {
     }
   }
 
-  const [down, up] = [reach(modes, -1), reach(modes, 1)];
+  const wash = presetWash(id);
+  const [down, up] = [reach(modes, -1, wash), reach(modes, 1, wash)];
   const range = `[${down.to}, ${up.to}]`;
   const recorded = `[${presets[id].tint.join(', ')}]`;
   const limits = [down.why, up.why].filter(Boolean).join('; ') || 'full circle';
@@ -156,7 +154,8 @@ for (const id of presetIds) {
     failures++;
     console.error(`FAIL  ${id} tint: presets.ts records ${recorded}, the sweep gives ${range}. Run npm run tint:ranges`);
   }
-  console.log(`tint  ${id}: ${formatTint(down.to)} to ${formatTint(up.to)} (${limits})`);
+  const short = usableRange([down.to, up.to]).some(Boolean) ? '' : `. Under ${TINT_MINIMUM}° in all, so it has no tint`;
+  console.log(`tint  ${id}: ${formatTint(down.to)} to ${formatTint(up.to)} (${limits})${short}`);
 }
 
 if (failures) {
