@@ -19,6 +19,7 @@
   :root:is([data-theme='github-dimmed'], [data-theme^='monokai']) {
     --fg: CanvasText;
     --heading: CanvasText;
+    --strong: CanvasText;
     --muted: CanvasText;
     --accent: CanvasText;
     --accent-text: CanvasText;

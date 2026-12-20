@@ -94,7 +94,7 @@
     blockquote {
       margin: 1rem 0 1.25rem;
       padding-inline-start: 1rem;
-      border-inline-start: 0.3rem solid var(--fg);
+      border-inline-start: 0.3rem solid var(--quote-rule);
 
       > :last-child {
         margin-bottom: 0;
@@ -176,7 +176,7 @@
 
     td:first-child {
       background: var(--surface);
-      color: var(--heading);
+      color: var(--strong);
       font-weight: 600;
     }
 
@@ -336,7 +336,7 @@
     }
 
     strong {
-      color: var(--heading);
+      color: var(--strong);
     }
 
     em {
@@ -348,7 +348,7 @@
       padding: 0.375rem 1.25rem;
       border-inline-start: 0.1875rem solid var(--accent);
       background: color-mix(in srgb, var(--accent) 8%, transparent);
-      color: var(--heading);
+      color: var(--strong);
       font-style: italic;
     }
 

@@ -63,7 +63,7 @@ const current = (href: string) => (href === Astro.url.pathname ? 'page' : undefi
   }
 
   a {
-    color: var(--heading);
+    color: var(--nav-fg);
     text-decoration: none;
   }
 
@@ -96,6 +96,7 @@ const current = (href: string) => (href === Astro.url.pathname ? 'page' : undefi
   .links a:hover,
   .links a[aria-current] {
     text-decoration-line: underline;
+    text-decoration-color: var(--nav-marker);
   }
 
   .links a[aria-current] {

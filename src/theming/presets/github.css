@@ -48,6 +48,7 @@
   --surface: light-dark(var(--_light-canvas-muted), var(--_dark-canvas-muted));
   --fg: light-dark(var(--_light-text), var(--_dark-text));
   --heading: light-dark(var(--_light-text), var(--_dark-text));
+  --strong: light-dark(var(--_light-text), var(--_dark-text));
   --muted: light-dark(var(--_light-text-muted), var(--_dark-text-muted));
   --accent: light-dark(var(--_light-accent), var(--_dark-accent));
   --accent-text: light-dark(var(--_light-link), var(--_dark-link));

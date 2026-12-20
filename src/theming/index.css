@@ -23,12 +23,23 @@
   color-scheme: dark;
 }
 
-/* Component tokens point only at semantic tokens. */
+/*
+ * Component tokens point only at semantic tokens. While a tint is on, tint.ts
+ * moves the ones in its lists to the accent, or washes them with it.
+ */
 :root {
+  --title: var(--fg);
+  --header-rule: var(--border);
+  --nav-fg: var(--heading);
+  --nav-marker: var(--heading);
+  --toc-marker: var(--heading);
+  --quote-rule: var(--fg);
+  --card-border-hover: var(--border-control);
+  --control-icon: var(--heading);
   --button-bg: var(--surface);
-  --button-fg: var(--heading);
+  --button-fg: var(--strong);
   --button-border: var(--border-control);
-  --button-border-hover: var(--heading);
+  --button-border-hover: var(--strong);
   --panel-bg: var(--bg);
   --panel-fg: var(--fg);
   --panel-border: var(--border-control);

@@ -49,6 +49,7 @@
   --surface: light-dark(var(--_cream-100), var(--_grey-900));
   --fg: light-dark(var(--_ink-700), var(--_grey-300));
   --heading: light-dark(var(--_ink-950), var(--_grey-200));
+  --strong: light-dark(var(--_ink-950), var(--_grey-200));
   --muted: light-dark(var(--_ink-500), var(--_grey-400));
   --accent: light-dark(var(--_brown-700), var(--_brown-400));
   --accent-text: light-dark(var(--_brown-700), var(--_brown-300));

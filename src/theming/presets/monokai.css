@@ -29,6 +29,7 @@
   --surface: var(--_canvas-raised);
   --fg: var(--_text);
   --heading: var(--_text);
+  --strong: var(--_text);
   --muted: var(--_grey);
   --accent: var(--_green);
   --accent-text: var(--_green);

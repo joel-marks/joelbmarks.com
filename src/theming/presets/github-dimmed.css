@@ -33,6 +33,7 @@
   --surface: var(--_canvas-muted);
   --fg: var(--_text);
   --heading: var(--_text);
+  --strong: var(--_text);
   --muted: var(--_text-muted);
   --accent: var(--_accent);
   --accent-text: var(--_link);

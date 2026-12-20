@@ -107,12 +107,12 @@ const entries = contentsTree(headings);
     text-decoration: none;
   }
 
-  li a:hover,
-  li a[aria-current] {
+  li a:hover {
     color: var(--heading);
   }
 
   li a[aria-current] {
+    color: var(--toc-marker);
     font-weight: 600;
   }
 

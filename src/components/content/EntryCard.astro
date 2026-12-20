@@ -36,7 +36,7 @@ const { title, href, summary, published, author } = Astro.props;
   }
 
   .card:is(:hover, :has(a:focus-visible)) {
-    border-color: var(--border-control);
+    border-color: var(--card-border-hover);
   }
 
   .card:has(a:focus-visible) {

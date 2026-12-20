@@ -55,7 +55,7 @@ const current = (href: string) => (href === Astro.url.pathname ? 'page' : undefi
     width: 2.5rem;
     height: 2.5rem;
     border-radius: var(--radius);
-    color: var(--heading);
+    color: var(--nav-fg);
     cursor: pointer;
   }
 
@@ -75,7 +75,7 @@ const current = (href: string) => (href === Astro.url.pathname ? 'page' : undefi
     margin: 0;
     padding: 0.5rem var(--gutter) 1rem;
     border: 0;
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid var(--header-rule);
     background: var(--bg);
   }
 
@@ -84,7 +84,7 @@ const current = (href: string) => (href === Astro.url.pathname ? 'page' : undefi
     align-items: center;
     gap: 0.6rem;
     padding-block: 0.6rem;
-    color: var(--heading);
+    color: var(--nav-fg);
     font-size: 1.0625rem;
     text-decoration: none;
     text-underline-offset: 0.3rem;
@@ -93,6 +93,7 @@ const current = (href: string) => (href === Astro.url.pathname ? 'page' : undefi
   a:hover,
   a[aria-current] {
     text-decoration: underline;
+    text-decoration-color: var(--nav-marker);
     text-decoration-thickness: 0.125rem;
   }
 
