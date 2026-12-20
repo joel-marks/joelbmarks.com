@@ -47,7 +47,7 @@ export const presets = {
   },
   github: {
     label: 'GitHub',
-    code: { light: 'github-light', dark: 'github-dark' },
+    code: { light: 'github-light-default', dark: 'github-dark-default' },
     tint: [0, 10],
   },
   'github-dimmed': {

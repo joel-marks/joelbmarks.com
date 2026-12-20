@@ -73,7 +73,7 @@
 - **Tint (added in Phase 5c).** A hue shift in degrees, 0 being "Off", made in CSS with `oklch(from …)` and one property, `--tint`. At 0 no rule applies.
   - Three lists in `tint.ts` say what moves (extended in Phase 5d). `TINTED_TOKENS` turn: `accent`, `accent-text` and `focus`. `ACCENTED_TOKENS` are neutral when off and take the turned accent: header rule, nav and contents markers, quote rule, hovered borders, control icons. `WASHED_TOKENS` are mixed with it in OKLCH, taking its hue: headings 35%, nav text 25%, borders 25%, control borders 20%.
   - Never moved: page and surface backgrounds, body text, status, callout and code colours. Emphasised text that is not a heading uses the `strong` token, so it stays still.
-  - A preset with under 60° of range in all has its slider disabled, with a note: GitHub, GitHub Dimmed and Monokai Dimmed.
+  - A preset with under 60° of range in all has its slider disabled, with the note "Tint isn't available for GitHub." (or the preset's name): GitHub, GitHub Dimmed and Monokai Dimmed.
   - The contrast gate tests every preset and mode in 10° steps, as sRGB and wide-gamut screens show them, and records each safe range as `tint` in `presets.ts`. The slider stops at that range.
   - Locked at 0 it ships nothing. Locked at another angle, the build writes the shifted colours as plain values.
 - **New sites.** Choose a look in dev, press "Copy site config" (development only), paste it into `src/data/site.ts`, set the policies and build. See `src/theming/README.md`.
@@ -82,8 +82,8 @@
 - **Code colours.** Shiki supports any number of themes through CSS variables. Set `defaultColor: false` and let each preset select its own pair. Pairs (light / dark):
   - Paper: `gruvbox-light-paper` / `catppuccin-macchiato`. The first is Gruvbox Light Medium (MIT) with ten colours darkened to reach 4.5:1, vendored in `src/theming/shiki/`.
   - Default: `min-light-default` / `min-dark-default`. Shiki's Min Light and Min Dark (MIT) with five colours each adjusted to reach 4.5:1, vendored in `src/theming/shiki/`.
-  - GitHub: `github-light` / `github-dark`
-  - GitHub Dimmed: `github-dark-dimmed`
+  - GitHub: `github-light-default` / `github-dark-default`, Shiki's current GitHub themes (changed in Phase 6)
+  - GitHub Dimmed: `github-dark-dimmed`. Shiki has one dimmed theme, and it is already the current one
   - Monokai: `monokai`
   - Monokai Dimmed: `monokai-dimmed`. Shiki does not bundle it, so the theme file is vendored in `src/theming/shiki/`.
   - High Contrast: `github-light-high-contrast` / `github-dark-high-contrast`

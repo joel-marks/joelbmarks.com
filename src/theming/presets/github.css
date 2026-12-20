@@ -74,5 +74,5 @@
 }
 
 [data-theme='github'] .astro-code span {
-  color: light-dark(var(--shiki-github-light), var(--shiki-github-dark));
+  color: light-dark(var(--shiki-github-light-default), var(--shiki-github-dark-default));
 }

@@ -2,7 +2,7 @@
 
 This paper is filler. It shows how **bold**, *italic* and [linked](/about/) text sit in a paragraph, along with `inline code` and a footnote.[^1] The lines run on long enough to judge the reading measure, the rhythm of the serif, and how the sheet holds one wide column at every window size.
 
-> A quotation, set apart from the argument around it.
+> A quotation, with *italics* and [a link](/about/), set apart from the argument around it.
 
 ## First part
 

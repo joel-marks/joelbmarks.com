@@ -34,6 +34,8 @@ const pairs = [
     ...['accent', 'border-control', 'focus'].map((fg) => [fg, bg, GRAPHIC]),
     ['table-border', bg, TABLE],
     ['strong', 'quote-bg', TEXT, bg],
+    // Links and italics in a quote.
+    ['accent-text', 'quote-bg', TEXT, bg],
     ...CALLOUTS.flatMap((name) => [
       [`callout-${name}`, `callout-${name}-bg`, TEXT, bg],
       ['strong', `callout-${name}-bg`, TEXT, bg],
@@ -54,7 +56,7 @@ const pairs = [
 function palette(tokens, degrees, wash) {
   const colours = tintedPalette(tokens, degrees, wash);
   // Quotes in papers sit on a wash of the accent. See prose.css.
-  return { ...colours, 'quote-bg': { ...colours.accent, alpha: 0.08 } };
+  return { ...colours, 'quote-bg': { ...colours.accent, alpha: 0.05 } };
 }
 
 const measure = (colours) =>
