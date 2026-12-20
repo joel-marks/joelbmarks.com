@@ -16,7 +16,7 @@
   }
 
   /* Dark-only presets have no light values, so print them in black. */
-  :root[data-theme^='monokai'] {
+  :root:is([data-theme='github-dimmed'], [data-theme^='monokai']) {
     --fg: CanvasText;
     --heading: CanvasText;
     --muted: CanvasText;

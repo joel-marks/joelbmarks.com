@@ -2,6 +2,7 @@
  * GitHub: Light and Dark.
  *
  * Values from @primer/primitives 11.10.1 (MIT, GitHub Inc.): light, dark.
+ * `--table-border` is ours: Primer's own (#d1d9e0, #3d444d) is under 2:1.
  */
 [data-theme='github'] {
   /* Primitives: private to this file. */
@@ -10,6 +11,7 @@
   --_light-text: #1f2328;
   --_light-text-muted: #59636e;
   --_light-link: #0969da;
+  --_light-focus: #0969da;
   --_light-border: #d1d9e0;
   --_light-border-table: #9fa8b3;
   --_light-border-strong: #818b98;
@@ -27,6 +29,7 @@
   --_dark-text: #f0f6fc;
   --_dark-text-muted: #9198a1;
   --_dark-link: #4493f8;
+  --_dark-focus: #1f6feb;
   --_dark-border: #3d444d;
   --_dark-border-table: #4d545d;
   --_dark-border-strong: #656c76;
@@ -52,7 +55,7 @@
   --border: light-dark(var(--_light-border), var(--_dark-border));
   --border-control: light-dark(var(--_light-border-strong), var(--_dark-border-strong));
   --table-border: light-dark(var(--_light-border-table), var(--_dark-border-table));
-  --focus: light-dark(var(--_light-link), var(--_dark-link));
+  --focus: light-dark(var(--_light-focus), var(--_dark-focus));
   --code-bg: light-dark(var(--_light-canvas-muted), var(--_dark-canvas-muted));
   --code-fg: light-dark(var(--_light-text), var(--_dark-text));
   --code-border: light-dark(var(--_light-border), var(--_dark-border));

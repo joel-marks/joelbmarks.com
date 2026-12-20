@@ -30,7 +30,7 @@ export const presets = {
   },
   'github-dimmed': {
     label: 'GitHub Dimmed',
-    code: { light: 'github-light', dark: 'github-dark-dimmed' },
+    code: { dark: 'github-dark-dimmed' },
   },
   monokai: {
     label: 'Monokai',
