@@ -1,7 +1,7 @@
 /**
  * Browser checks on every built page. Run `npm run build` first.
  *
- * Accessibility in Paper light and dark, and how pages hold up when text grows:
+ * Accessibility in Paper and Default, light and dark, and how pages hold up when text grows:
  * a 20px browser font, and 200% zoom, both at 320px wide (WCAG 1.4.4, 1.4.10).
  */
 import { globSync } from 'node:fs';
@@ -26,13 +26,14 @@ const origin = `http://localhost:${server.port}`;
 const browser = await chromium.launch();
 
 /** `font` is the browser's default font size. `zoom` doubles pixels, as browser zoom does. */
-async function open(path, { width = 1280, height = 800, font = 16, zoom = 1, scheme = 'light' } = {}) {
+async function open(path, { width = 1280, height = 800, font = 16, zoom = 1, scheme = 'light', preset } = {}) {
   const context = await browser.newContext({
     viewport: { width: width / zoom, height: height / zoom },
     deviceScaleFactor: zoom,
     colorScheme: scheme,
     reducedMotion: 'reduce',
   });
+  if (preset) await context.addInitScript((id) => localStorage.setItem('theme-preset', id), preset);
   const page = await context.newPage();
   const cdp = await context.newCDPSession(page);
   await cdp.send('Page.setFontSizes', { fontSizes: { standard: font, fixed: 13 } });
@@ -103,14 +104,16 @@ const faults = (page) =>
   });
 
 // 1. axe.
-for (const scheme of ['light', 'dark']) {
+for (const [preset, scheme] of ['paper', 'default'].flatMap((id) => [[id, 'light'], [id, 'dark']])) {
   const found = (await inBatches(paths, async (path) => {
-    const page = await open(path, { scheme });
+    const page = await open(path, { scheme, preset });
+    const applied = await page.evaluate(() => document.documentElement.dataset.theme);
     const { violations } = await new AxeBuilder({ page }).analyze();
     await page.context().close();
+    if (applied !== preset) return [`${path} shows ${applied}`];
     return violations.map((v) => `${path} ${v.id} (${v.nodes.length})`);
   })).flat();
-  report(!found.length, `axe, Paper ${scheme}, ${paths.length} pages`, found.join('; '));
+  report(!found.length, `axe, ${preset} ${scheme}, ${paths.length} pages`, found.join('; '));
 }
 
 // 2. Larger text.

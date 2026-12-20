@@ -72,14 +72,15 @@ const tabTo = async (page, name, limit = 40) => {
 const combinations = presetIds.flatMap((id) => presetModes(id).map((mode) => [id, mode]));
 await inBatches(combinations, async ([id, mode]) => {
     const page = await open('/styleguide/', { stored: { 'theme-preset': id, 'theme-mode': mode } });
-    // Paper's code colours must pass. Other presets use code themes as published,
+    // Code colours must pass in Paper and Default. Other presets use code themes as published,
     // so theirs are counted, not enforced.
     const builder = new AxeBuilder({ page });
-    if (id !== 'paper') builder.exclude('.astro-code span');
+    const enforced = ['paper', 'default'].includes(id);
+    if (!enforced) builder.exclude('.astro-code span');
     const { violations } = await builder.analyze();
     const code = await new AxeBuilder({ page }).include('.astro-code').withRules(['color-contrast']).analyze();
     const low = code.violations.flatMap((v) => v.nodes).length;
-    if (low && id !== 'paper') console.log(`info  axe, ${id} ${mode}: ${low} syntax tokens under 4.5:1 (not enforced)`);
+    if (low && !enforced) console.log(`info  axe, ${id} ${mode}: ${low} syntax tokens under 4.5:1 (not enforced)`);
     report(!violations.length, `axe, ${id} ${mode}`,
       violations.map((v) => `${v.id} (${v.nodes.length}): ${v.nodes[0].html.slice(0, 120)} ${v.nodes[0].any[0]?.message ?? ''}`).join(' | '));
     if (screens) {
@@ -138,7 +139,7 @@ async () => {
   await page.keyboard.press('ArrowDown');
   const theme = await page.evaluate(() => document.documentElement.dataset.theme);
   await page.keyboard.press('Escape');
-  report(opened && theme === 'github' && !(await settings.isVisible()) && (await focused(page)) === 'Display settings',
+  report(opened && theme === 'default' && !(await settings.isVisible()) && (await focused(page)) === 'Display settings',
     'display settings by keyboard');
   await page.context().close();
 },

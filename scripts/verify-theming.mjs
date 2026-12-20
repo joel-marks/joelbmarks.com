@@ -1,115 +1,22 @@
 /**
  * Browser checks for the theming module. Run `npm run build` first.
  *
- * Serves dist/, drives Chromium, and builds a second, fully locked copy of the
- * site in a temporary folder to prove it ships no theming code. Code colours are
- * checked on the styleguide, which only the dev server has.
+ * Serves dist/ and drives Chromium. Code colours are checked on the styleguide,
+ * which only the dev server has. verify-tint.mjs checks the tint, and
+ * verify-config.mjs the settings a site can be built with.
  */
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
-import { createServer } from 'node:http';
-import { tmpdir } from 'node:os';
-import { extname, join } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { compile } from '@tailwindcss/node';
 import { dev } from 'astro';
-import { chromium } from 'playwright';
-import sharp from 'sharp';
 import { presetIds, presetModes } from '../src/theming/presets.ts';
-import { readTokens } from '../src/theming/tokens.ts';
+import { browser, cssRgb, finish, near, open, paintedColours, report, root, serve, tokens, toRgb } from './browser.mjs';
 
-const root = new URL('..', import.meta.url).pathname;
-const dist = join(root, 'dist');
-const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
-
-let failed = 0;
-const report = (ok, name, detail = '') => {
-  if (!ok) failed++;
-  console.log(`${ok ? 'pass' : 'FAIL'}  ${name}${detail ? `: ${detail}` : ''}`);
-};
-
-const tokens = (id, mode) =>
-  readTokens(readFileSync(join(root, `src/theming/presets/${id}.css`), 'utf8'), mode);
-const toRgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-const cssRgb = (hex) => `rgb(${toRgb(hex).join(', ')})`;
-
-/**
- * `?slow` holds back the end of the page, as a slow connection would, so the
- * browser paints before it arrives. `?late` also moves the head script there:
- * the control for the flash test.
- */
-const server = createServer((request, response) => {
-  const url = new URL(request.url, 'http://localhost');
-  const path = url.pathname.endsWith('/') ? `${url.pathname}index.html` : url.pathname;
-  try {
-    let body = readFileSync(join(dist, path));
-    if (url.searchParams.has('late')) {
-      const script = /<script data-config=[\s\S]*?<\/script>/;
-      const html = body.toString();
-      body = html.replace(script, '').replace('</body>', () => `${html.match(script)[0]}</body>`);
-    }
-    response.writeHead(200, { 'content-type': types[extname(path)] ?? 'application/octet-stream' });
-    if (url.searchParams.has('slow')) {
-      const html = body.toString();
-      const end = html.indexOf('</main>');
-      response.write(html.slice(0, end));
-      // Longer than the fonts and stylesheet take, or a late script would still beat first paint.
-      setTimeout(() => response.end(html.slice(end)), 4000);
-    } else {
-      response.end(body);
-    }
-  } catch {
-    response.writeHead(404).end();
-  }
-});
-await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-const origin = `http://127.0.0.1:${server.address().port}`;
-const browser = await chromium.launch();
-
-const open = async (options = {}, stored = {}) => {
-  const context = await browser.newContext({ viewport: { width: 900, height: 700 }, ...options });
-  await context.addInitScript((values) => {
-    for (const [key, value] of Object.entries(values)) {
-      if (localStorage.getItem(key) === null) localStorage.setItem(key, value);
-    }
-  }, stored);
-  return { context, page: await context.newPage() };
-};
+const { origin, close } = await serve(join(root, 'dist'));
 const background = (page) =>
   page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
-
-/** Reloads on a slow connection and CPU, and returns every page colour that was painted. */
-async function paintedColours(id, mode, query = '?slow') {
-  // The system setting is the opposite of the stored mode, so a flash would show.
-  const { context, page } = await open(
-    { colorScheme: mode === 'light' ? 'dark' : 'light' },
-    { 'theme-preset': id, 'theme-mode': mode },
-  );
-  await page.goto(`${origin}/${query}`, { waitUntil: 'networkidle' });
-  const cdp = await context.newCDPSession(page);
-  await cdp.send('Network.enable');
-  await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
-  await cdp.send('Network.emulateNetworkConditions', {
-    offline: false, latency: 150, downloadThroughput: 60_000, uploadThroughput: 60_000,
-  });
-  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
-  const frames = [];
-  cdp.on('Page.screencastFrame', ({ data, sessionId }) => {
-    frames.push(Buffer.from(data, 'base64'));
-    cdp.send('Page.screencastFrameAck', { sessionId }).catch(() => {});
-  });
-  await cdp.send('Page.startScreencast', { format: 'png', everyNthFrame: 1 });
-  await page.reload({ waitUntil: 'networkidle' });
-  await page.waitForTimeout(200);
-  await cdp.send('Page.stopScreencast');
-  await context.close();
-  const pixels = await Promise.all(
-    frames.map((frame) =>
-      sharp(frame).extract({ left: 4, top: 4, width: 1, height: 1 }).removeAlpha().raw().toBuffer(),
-    ),
-  );
-  return pixels.map((pixel) => [...pixel]);
-}
-const near = (a, b) => a.every((value, i) => Math.abs(value - b[i]) <= 3);
+const reload = (id, mode, query = '?slow') =>
+  paintedColours(`${origin}/${query}`, { 'theme-preset': id, 'theme-mode': mode });
 
 // 1. No flash on reload, in every preset and mode.
 const combinations = presetIds.flatMap((id) => presetModes(id).map((mode) => [id, mode]));
@@ -117,7 +24,7 @@ for (let i = 0; i < combinations.length; i += 3) {
   await Promise.all(
     combinations.slice(i, i + 3).map(async ([id, mode]) => {
       const expected = toRgb(tokens(id, mode).bg);
-      const painted = await paintedColours(id, mode);
+      const painted = await reload(id, mode);
       const wrong = painted.filter((pixel) => !near(pixel, expected));
       report(painted.length > 0 && !wrong.length, `no flash, ${id} ${mode}`,
         `${painted.length} frames painted, ${wrong.length} in the wrong colour`);
@@ -126,7 +33,7 @@ for (let i = 0; i < combinations.length; i += 3) {
 }
 {
   const expected = toRgb(tokens('monokai', 'dark').bg);
-  const wrong = (await paintedColours('monokai', 'dark', '?slow&late')).filter((p) => !near(p, expected));
+  const wrong = (await reload('monokai', 'dark', '?slow&late')).filter((p) => !near(p, expected));
   report(wrong.length > 0, 'flash test control', `late script gives ${wrong.length} wrong frames, so a flash is detectable`);
 }
 
@@ -185,7 +92,7 @@ await Promise.all([
 
     await page.keyboard.press('Tab');
     await page.keyboard.press('ArrowDown');
-    report((await state()).theme === 'github', 'arrow keys change preset', JSON.stringify(await state()));
+    report((await state()).theme === 'default', 'arrow keys change preset', JSON.stringify(await state()));
 
     await modes.getByLabel('Light').check();
     await theme.getByLabel('Monokai', { exact: true }).check();
@@ -200,18 +107,21 @@ await Promise.all([
     report(inMonokai.disabled && inMonokai.shown && inMonokai.note === 'Monokai is dark only.' &&
       inMonokai.background === cssRgb(canvas) && inMonokai.colour === canvas, 'Monokai is dark only', JSON.stringify(inMonokai));
 
-    await theme.getByLabel('Monokai Dimmed').check();
-    const dimmed = {
-      disabled: await modes.getByLabel('Light').isDisabled(),
-      note: await panel.getByRole('status').textContent(),
-      background: await background(page),
-    };
-    report(dimmed.disabled && dimmed.note === 'Monokai Dimmed is dark only.' &&
-      dimmed.background === cssRgb(tokens('monokai-dimmed', 'dark').bg), 'Monokai Dimmed is dark only', JSON.stringify(dimmed));
+    for (const [id, label] of [['monokai-dimmed', 'Monokai Dimmed'], ['github-dimmed', 'GitHub Dimmed']]) {
+      await theme.getByLabel(label).check();
+      const dimmed = {
+        disabled: await modes.getByLabel('Light').isDisabled(),
+        shown: await modes.getByLabel('Dark').isChecked(),
+        note: await panel.getByRole('status').textContent(),
+        background: await background(page),
+      };
+      report(dimmed.disabled && dimmed.shown && dimmed.note === `${label} is dark only.` &&
+        dimmed.background === cssRgb(tokens(id, 'dark').bg), `${label} is dark only`, JSON.stringify(dimmed));
+    }
 
     await theme.getByLabel('GitHub', { exact: true }).check();
     report((await modes.getByLabel('Light').isChecked()) && (await modes.getByLabel('Light').isEnabled()),
-      'saved mode returns after Monokai');
+      'saved mode returns after a dark-only preset');
 
     await panel.getByRole('button', { name: 'Reset and clear' }).click();
     const cleared = await state();
@@ -271,7 +181,7 @@ await Promise.all([
 
     await button.click(); // To system.
     await button.click(); // To light, which must come back after a dark-only preset.
-    for (const [id, label] of [['monokai', 'Monokai'], ['monokai-dimmed', 'Monokai Dimmed']]) {
+    for (const [id, label] of [['monokai', 'Monokai'], ['monokai-dimmed', 'Monokai Dimmed'], ['github-dimmed', 'GitHub Dimmed']]) {
       await trigger.click();
       await presetRadio(id).check();
       await page.keyboard.press('Escape');
@@ -307,8 +217,8 @@ await Promise.all([
       await context.close();
     }
     await devServer.stop();
-    // GitHub Dimmed light is GitHub Light, so 10 combinations give 9 themes.
-    report(new Set(Object.values(seen)).size >= 8 && seen['github light'] === seen['github-dimmed light'],
+    // Two presets may share a colour for one token, but not many.
+    report(new Set(Object.values(seen)).size >= combinations.length - 2,
       'code colours follow the preset', JSON.stringify(seen));
   })(),
 
@@ -331,27 +241,28 @@ await Promise.all([
   report(!gone.length && resolves('text-accent-text'), 'default palette removed', gone.length ? `still resolve: ${gone}` : 'semantic utilities resolve');
 }
 
-// 10. A fully locked build ships no theming script, panel or storage code. With
-// only the mode locked, the settings stay and the mode button goes.
-const buildLocked = (names) => {
-  const out = mkdtempSync(join(tmpdir(), 'locked-'));
-  execFileSync('npx', ['astro', 'build', '--outDir', out], { cwd: root, env: { ...process.env, THEME_LOCKED: names }, stdio: 'pipe' });
-  const files = readdirSync(out, { recursive: true })
-    .filter((file) => /\.(html|js|css)$/.test(file))
-    .map((file) => [file, readFileSync(join(out, file), 'utf8')]);
-  rmSync(out, { recursive: true });
-  return (terms) =>
-    files.flatMap(([file, text]) => terms.filter((term) => text.includes(term)).map((term) => `${file}: ${term}`));
-};
+// 10. No preset offers a light mode it does not have, and GitHub Light is white.
 {
-  const hits = buildLocked('preset,mode')(['data-config', 'theme-settings', 'mode-button', 'localStorage', 'siteTheme', 'theme-panel']);
-  report(!hits.length, 'locked build ships no theming code', hits.join(', '));
-  const find = buildLocked('mode');
-  const left = find(['<mode-button', '<fieldset data-setting="mode"']);
-  report(!left.length && find(['<fieldset data-setting="preset"']).length > 0, 'mode locked: no mode button or mode group, presets stay', left.join(', '));
+  const { context, page } = await open({ colorScheme: 'light' });
+  await page.goto(origin);
+  const shown = {};
+  for (const id of presetIds) {
+    const modes = await page.evaluate((preset) => {
+      window.siteTheme.set('preset', preset);
+      return ['light', 'dark'].filter((mode) => {
+        window.siteTheme.set('mode', mode);
+        return getComputedStyle(document.documentElement).colorScheme === mode;
+      });
+    }, id);
+    shown[id] = modes.join('+');
+  }
+  report(presetIds.every((id) => shown[id] === presetModes(id).join('+')), 'each preset shows only the modes it has', JSON.stringify(shown));
+  await page.evaluate(() => { window.siteTheme.set('preset', 'github'); window.siteTheme.set('mode', 'light'); });
+  const canvas = await page.evaluate(() => [getComputedStyle(document.documentElement).backgroundColor, getComputedStyle(document.body).backgroundColor].join(' / '));
+  report(canvas === 'rgb(255, 255, 255) / rgba(0, 0, 0, 0)', 'GitHub Light page is white', canvas);
+  await context.close();
 }
 
 await browser.close();
-server.close();
-console.log(failed ? `\n${failed} check(s) failed.` : '\nAll theming checks passed.');
-process.exit(failed ? 1 : 0);
+close();
+finish('theming');
