@@ -71,7 +71,9 @@
 - **Settings.** Preset, mode and tint each have a default value and a policy of `locked` or `adjustable`. Preset and mode also list their allowed options. A locked setting renders no control. If all are locked, the site ships no button, panel, head script or storage, which suits Tony Reeves' site.
 - **Controls.** The mode button shows only if the mode is adjustable. The panel shows only if the preset or the tint is, never for the mode alone. `vite-plugin.ts` bundles only the scripts of the controls in use.
 - **Tint (added in Phase 5c).** A hue shift in degrees, 0 being "Off", made in CSS with `oklch(from …)` and one property, `--tint`. At 0 no rule applies.
-  - One list, `TINTED_TOKENS`, says what shifts: `accent`, `accent-text` and `focus`. Links and the wash behind paper quotes follow from those. Status colours, code colours and neutrals never shift.
+  - Three lists in `tint.ts` say what moves (extended in Phase 5d). `TINTED_TOKENS` turn: `accent`, `accent-text` and `focus`. `ACCENTED_TOKENS` are neutral when off and take the turned accent: header rule, nav and contents markers, quote rule, hovered borders, control icons. `WASHED_TOKENS` are mixed with it in OKLCH, taking its hue: headings 35%, nav text 25%, borders 25%, control borders 20%.
+  - Never moved: page and surface backgrounds, body text, status, callout and code colours. Emphasised text that is not a heading uses the `strong` token, so it stays still.
+  - A preset with under 60° of range in all has its slider disabled, with a note: GitHub, GitHub Dimmed and Monokai Dimmed.
   - The contrast gate tests every preset and mode in 10° steps, as sRGB and wide-gamut screens show them, and records each safe range as `tint` in `presets.ts`. The slider stops at that range.
   - Locked at 0 it ships nothing. Locked at another angle, the build writes the shifted colours as plain values.
 - **New sites.** Choose a look in dev, press "Copy site config" (development only), paste it into `src/data/site.ts`, set the policies and build. See `src/theming/README.md`.
@@ -146,6 +148,7 @@ Each phase ends with a PR comment and stops for your review.
   - Sizes are in rem or em. `px` is only for 1px and 2px lines, focus rings and shadows. `npm run lint:css` enforces this in the build; `node scripts/check-sizes.mjs --list` lists what remains.
   - On screens under 30rem, tables stack into labelled rows.
 - **Phase 5c, presets and tint (Opus 5.5).** GitHub presets checked against Primer, GitHub Dimmed made dark only, the Default preset, the tint slider, and "Copy site config". Details are in section 4.
+- **Phase 5d, visible tint (Opus 5.5).** The tint reaches headings, nav, borders and markers, and the slider is now "Accent tint" with a swatch. Details are in section 4.
 - **Phase 6, diagrams, PDFs, OG image and workflow (Opus 5.5).** Draft the text alternatives for both diagrams for Joel's approval.
   - Accept when: both diagrams redraw in every preset; Joel has approved both text alternatives; Mermaid loads only on the paper; the PDF contains both diagrams; breaking one diagram fails the build; PR builds pass without deploying.
 - **Phase 7, final checks and cutover (Opus 5.5).**
