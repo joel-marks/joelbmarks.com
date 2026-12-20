@@ -116,11 +116,15 @@
     /* Code. Colours for highlighted tokens come from the theme preset. */
     code {
       padding: 0.2rem 0.3rem;
-      border-radius: 4px;
+      border-radius: 0.25rem;
       background: var(--code-bg);
       color: var(--code-fg);
       font-family: var(--font-mono);
-      font-size: 0.78em;
+      font-size: 0.875rem;
+    }
+
+    :is(h1, h2, h3, h4, h5, h6) code {
+      font-size: inherit;
     }
 
     pre {
@@ -140,23 +144,92 @@
       }
     }
 
-    /* Tables. */
-    table {
-      width: 100%;
-      border-collapse: collapse;
+    /*
+     * Tables. On narrow screens each row is a block, with its first cell as the
+     * title and the others labelled, so no table is wider than the page. The
+     * labels and roles come from lib/table-labels.ts.
+     */
+    table,
+    tbody,
+    tr,
+    td {
+      display: block;
     }
 
-    th,
+    thead {
+      display: none;
+    }
+
+    tr {
+      border: 1px solid var(--table-border);
+    }
+
+    tr + tr {
+      margin-top: 0.75rem;
+    }
+
     td {
       padding: 0.375rem 0.8rem;
-      border: 1px solid var(--table-border);
       line-height: 1.5;
       text-align: start;
     }
 
-    th {
+    td:first-child {
+      background: var(--surface);
       color: var(--heading);
-      font-weight: 700;
+      font-weight: 600;
+    }
+
+    td:not(:first-child)::before {
+      display: block;
+      color: var(--muted);
+      font-size: 0.8125rem;
+      content: attr(data-label) / '';
+    }
+
+    @media (min-width: 30rem) {
+      table {
+        display: table;
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      thead {
+        display: table-header-group;
+      }
+
+      tbody {
+        display: table-row-group;
+      }
+
+      tr {
+        display: table-row;
+        border: 0;
+      }
+
+      th,
+      td {
+        display: table-cell;
+        padding: 0.375rem 0.8rem;
+        border: 1px solid var(--table-border);
+        line-height: 1.5;
+        text-align: start;
+      }
+
+      th {
+        color: var(--heading);
+        font-weight: 700;
+      }
+
+      td:first-child {
+        background: none;
+        color: inherit;
+        font-weight: inherit;
+      }
+
+      td:not(:first-child)::before {
+        content: none;
+      }
     }
 
     /* Task lists. */
@@ -175,7 +248,7 @@
 
     /* Footnotes. */
     sup {
-      font-size: 0.75em;
+      font-size: 0.8125rem;
       line-height: 0;
     }
 
@@ -184,7 +257,7 @@
       padding-top: 1rem;
       border-top: 1px solid var(--border);
       font-family: var(--font-sans);
-      font-size: 0.85em;
+      font-size: 0.95rem;
     }
 
     /* The `#` beside a heading, on hover. See lib/heading-anchors.ts. */
@@ -235,9 +308,17 @@
       font-weight: 600;
     }
 
-    /* A followed link lands a fifth of the way down, where the scroll-spy looks. */
-    :is(h2, h3, h4)[id] {
-      scroll-margin-top: 20vh;
+    /* A followed link lands a fifth of the way down, clear of the contents strip. */
+    [id] {
+      scroll-margin-top: max(20vh, calc(var(--header-height) + 4rem));
+    }
+
+    .footnotes {
+      font-size: 0.875rem;
+    }
+
+    :is(p, li, td, th) code {
+      font-size: 0.8125rem;
     }
 
     p {
@@ -265,7 +346,7 @@
     blockquote {
       margin: 1.125rem 0;
       padding: 0.375rem 1.25rem;
-      border-inline-start: 3px solid var(--accent);
+      border-inline-start: 0.1875rem solid var(--accent);
       background: color-mix(in srgb, var(--accent) 8%, transparent);
       color: var(--heading);
       font-style: italic;
@@ -283,7 +364,7 @@
 
     th,
     td {
-      padding: 0.375rem 0.8125rem;
+      padding-inline: 0.8125rem;
       font-size: 0.875rem;
     }
 

@@ -7,6 +7,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { themeSettings } from './src/data/site.ts';
 import { noindexUrls } from './src/lib/noindex.ts';
 import { headingAnchors } from './src/lib/heading-anchors.ts';
+import { tableLabels } from './src/lib/table-labels.ts';
 import { taskListLabels } from './src/lib/task-lists.ts';
 import { styleguide } from './src/styleguide/integration.ts';
 import { shikiThemes } from './src/theming/presets.ts';
@@ -57,7 +58,7 @@ export default defineConfig({
 
   markdown: {
     // Anchors need IDs, and Astro adds its own only after these plugins.
-    processor: satteri({ hastPlugins: [satteriHeadingIdsPlugin(), headingAnchors, taskListLabels] }),
+    processor: satteri({ hastPlugins: [satteriHeadingIdsPlugin(), headingAnchors, tableLabels, taskListLabels] }),
     shikiConfig: {
       themes: shikiThemes(themeSettings),
       // No inline default: each preset picks its own pair in CSS.

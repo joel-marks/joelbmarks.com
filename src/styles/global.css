@@ -45,7 +45,7 @@
   --font-serif: var(--font-source-serif);
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  /* Fluid type: the smaller size at 390px, the larger from 1024px. */
+  /* Fluid type: the smaller size at 24.375rem, the larger from 64rem. */
   --text-h1: clamp(2rem, 1.539rem + 1.893vw, 2.75rem);
   --text-h2: clamp(1.625rem, 1.394rem + 0.946vw, 2rem);
   --text-h3: clamp(1.375rem, 1.221rem + 0.631vw, 1.625rem);
@@ -58,7 +58,7 @@
   /* Line length for body text only. Headings, tables and code use the column. */
   --measure-reading: 68ch;
 
-  --radius: 8px;
+  --radius: 0.5rem;
 }
 
 :root {
@@ -67,7 +67,7 @@
   --header-height: 3.75rem;
 }
 
-/* Above 768px, so a portrait tablet keeps the narrow gutter. */
+/* Above 48rem, so a portrait tablet keeps the narrow gutter. */
 @media (min-width: 48.0625rem) {
   :root {
     --gutter: 1.5rem;

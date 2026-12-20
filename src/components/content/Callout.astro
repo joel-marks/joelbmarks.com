@@ -31,7 +31,7 @@ const { label, icon: Icon } = kinds[type];
 ---
 
 <div class:list={['callout', type]} role="note" aria-label={title ?? label}>
-  {!title && <Icon class="icon" width="20" height="20" aria-hidden="true" />}
+  {!title && <Icon class="icon" width="1.25rem" height="1.25rem" aria-hidden="true" />}
   <div class="body">
     {title && <p class="title">{title}</p>}
     <slot />
