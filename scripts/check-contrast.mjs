@@ -3,7 +3,7 @@
  *
  * Text needs 4.5:1. Focus rings, icons, control borders and accent lines need
  * 3:1. Table borders need 2:1, our own rule, so that a grid can be seen. Any
- * failure exits 1 and stops the build. Syntax colours must reach 4.5:1 in Paper.
+ * failure exits 1 and stops the build. Syntax colours must reach 4.5:1 in Paper and Default.
  * Other presets use code themes as published, so theirs are only reported.
  */
 import { readFileSync } from 'node:fs';
@@ -14,7 +14,7 @@ import { readTokens } from '../src/theming/tokens.ts';
 const TEXT = 4.5;
 const GRAPHIC = 3;
 const TABLE = 2;
-const ENFORCE_SYNTAX = ['paper'];
+const ENFORCE_SYNTAX = ['paper', 'default'];
 const CALLOUTS = ['note', 'info', 'tip', 'warning', 'danger'];
 
 /** [foreground, background, minimum, what sits behind a translucent background] */

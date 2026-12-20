@@ -3,6 +3,7 @@
  * A site that never offers a preset can drop its import here.
  */
 @import './presets/paper.css';
+@import './presets/default.css';
 @import './presets/github.css';
 @import './presets/github-dimmed.css';
 @import './presets/monokai.css';
