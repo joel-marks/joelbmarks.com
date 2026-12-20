@@ -29,14 +29,13 @@ const { title, href, summary, published, author } = Astro.props;
     display: flex;
     align-items: flex-start;
     gap: clamp(0.75rem, 3vw, 1.5rem);
-    margin-bottom: var(--gutter);
     padding: var(--gutter);
     border: 1px solid var(--border);
     border-radius: var(--radius);
     background: var(--surface);
   }
 
-  .card:hover {
+  .card:is(:hover, :has(a:focus-visible)) {
     border-color: var(--border-control);
   }
 
@@ -88,13 +87,7 @@ const { title, href, summary, published, author } = Astro.props;
 
   @media (prefers-reduced-motion: no-preference) {
     .card {
-      transition:
-        transform 0.25s ease,
-        border-color 0.25s ease;
-    }
-
-    .card:hover {
-      transform: translateY(-2px);
+      transition: border-color 0.25s ease;
     }
   }
 </style>

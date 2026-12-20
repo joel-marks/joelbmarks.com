@@ -1,5 +1,6 @@
 ---
 import EntryCard from '../../components/content/EntryCard.astro';
+import EntryList from '../../components/content/EntryList.astro';
 import EntryPage from '../../layouts/EntryPage.astro';
 import { getPublished } from '../../lib/published';
 
@@ -7,14 +8,16 @@ const demos = await getPublished('demos');
 ---
 
 <EntryPage id="demos">
-  {
-    demos.map(({ id, data }) => (
-      <EntryCard
-        title={data.title}
-        href={`/demos/${id}/`}
-        summary={data.summary ?? data.description}
-        published={data.published}
-      />
-    ))
-  }
+  <EntryList>
+    {
+      demos.map(({ id, data }) => (
+        <EntryCard
+          title={data.title}
+          href={`/demos/${id}/`}
+          summary={data.summary ?? data.description}
+          published={data.published}
+        />
+      ))
+    }
+  </EntryList>
 </EntryPage>
