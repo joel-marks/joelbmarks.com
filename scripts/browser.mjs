@@ -1,4 +1,4 @@
-/** What the theming and tint checks share: the built site, a browser, and a flash detector. */
+/** What the browser checks and render-assets.mjs share: the built site, a browser, and a flash detector. */
 import { execFile } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -11,7 +11,7 @@ import { MOVED_TOKENS } from '../src/theming/tint.ts';
 import { readTokens } from '../src/theming/tokens.ts';
 
 export const root = new URL('..', import.meta.url).pathname;
-const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
+const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.pdf': 'application/pdf', '.woff2': 'font/woff2' };
 
 let failed = 0;
 export const report = (ok, name, detail = '') => {
