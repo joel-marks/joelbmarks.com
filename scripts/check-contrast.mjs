@@ -15,6 +15,7 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { bundledThemes } from 'shiki';
+import { NODE_FILL, QUADRANT_FILLS } from '../src/lib/diagram-colours.ts';
 import { contrast, flatten, parse, screens } from '../src/theming/colour.ts';
 import { customCodeThemes, presetIds, presetModes, presets, presetWash } from '../src/theming/presets.ts';
 import { formatTint } from '../src/theming/tint-format.ts';
@@ -44,6 +45,9 @@ const pairs = [
     ]),
   ]),
   ['on-accent', 'accent', TEXT],
+  // Diagrams, on their strongest fill.
+  ['strong', 'diagram-fill', TEXT, 'surface'],
+  ['accent-text', 'diagram-fill', GRAPHIC, 'surface'],
   // Callout buttons: the page colour on the callout colour.
   ...CALLOUTS.map((name) => ['bg', `callout-${name}`, TEXT]),
   ['fg', 'code-bg', TEXT],
@@ -55,15 +59,19 @@ const pairs = [
 /** Every colour the pairs name, with the tint turned by `degrees`. */
 function palette(tokens, degrees, wash) {
   const colours = tintedPalette(tokens, degrees, wash);
-  // Quotes in papers sit on a wash of the accent. See prose.css.
-  return { ...colours, 'quote-bg': { ...colours.accent, alpha: 0.05 } };
+  return {
+    ...colours,
+    // Quotes in papers sit on a wash of the accent. See prose.css.
+    'quote-bg': { ...colours.accent, alpha: 0.05 },
+    'diagram-fill': { ...colours.accent, alpha: Math.max(NODE_FILL, ...QUADRANT_FILLS) / 100 },
+  };
 }
 
 const measure = (colours) =>
   pairs.map(([fg, bg, minimum, under = 'bg']) => ({
     ratio: contrast(colours[fg], flatten(colours[bg], colours[under])),
     minimum,
-    name: `${fg} on ${/^(?:callout|quote)/.test(bg) ? `${bg} over ${under}` : bg}`,
+    name: `${fg} on ${/^(?:callout|quote|diagram)/.test(bg) ? `${bg} over ${under}` : bg}`,
   }));
 
 /** The worst failing pair at this angle, on any screen, or nothing. */

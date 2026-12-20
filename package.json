@@ -14,12 +14,14 @@
     "tint:ranges": "node scripts/check-contrast.mjs --write",
     "lint:css": "stylelint \"src/**/*.{css,astro}\" --max-warnings 0 && node scripts/check-sizes.mjs",
     "build": "npm run check:colors && npm run lint:css && npm run check:contrast && astro build",
+    "render:assets": "node scripts/render-assets.mjs",
     "preview": "astro preview",
     "verify:theming": "node scripts/verify-theming.mjs",
     "verify:tint": "node scripts/verify-tint.mjs",
     "verify:config": "node scripts/verify-config.mjs",
     "verify:components": "node scripts/verify-components.mjs",
-    "verify:pages": "node scripts/verify-pages.mjs"
+    "verify:pages": "node scripts/verify-pages.mjs",
+    "verify:diagrams": "node scripts/verify-diagrams.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "0.5.0",
@@ -28,6 +30,7 @@
     "@astrojs/sitemap": "3.7.8",
     "@tailwindcss/vite": "4.3.5",
     "astro": "7.5.2",
+    "mermaid": "12.4.1",
     "phosphor-astro": "2.1.0",
     "satteri": "0.11.7",
     "tailwindcss": "4.3.5"

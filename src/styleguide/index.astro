@@ -18,10 +18,9 @@ import { presetIds, presetModes, presets, presetWash } from '../theming/presets'
 import CopyConfig from '../theming/CopyConfig.astro';
 import { TINT_STEP, tintCss, usableRange } from '../theming/tint';
 import { formatTint } from '../theming/tint-format';
-import './diagram-placeholder.css';
 import { samplePaper } from './paper-data';
 import { Content as SamplePage } from './sample-page.md';
-import { Content as SamplePaper } from './sample-paper.md';
+import { Content as SamplePaper } from './sample-paper.mdx';
 
 const tokens = Object.keys(presetTokens('paper').light!);
 

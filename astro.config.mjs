@@ -60,6 +60,8 @@ export default defineConfig({
   markdown: {
     // Anchors need IDs, and Astro adds its own only after these plugins.
     processor: satteri({ hastPlugins: [satteriHeadingIdsPlugin(), headingAnchors, tableLabels, taskListLabels] }),
+    // Diagram.astro draws these.
+    syntaxHighlight: { type: 'shiki', excludeLangs: ['mermaid'] },
     shikiConfig: {
       themes: shikiThemes(themeSettings),
       // No inline default: each preset picks its own pair in CSS.

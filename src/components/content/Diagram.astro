@@ -1,0 +1,133 @@
+---
+/**
+ * A Mermaid diagram, drawn in the browser in the theme's colours. Put one
+ * ```mermaid fence in its slot.
+ *
+ * `alt` says in words what the diagram shows, and is what screen readers get.
+ * If the diagram cannot be drawn, or there is no JavaScript, its source shows.
+ *
+ * `data-state` is `drawing`, `done` or `failed`. scripts/render-assets.mjs waits
+ * for it, and stops the build if a diagram fails.
+ */
+interface Props {
+  alt: string;
+}
+
+const { alt } = Astro.props;
+if (!alt?.trim()) throw new Error('A <Diagram> needs `alt`: what it shows, in words.');
+---
+
+<diagram-view role="img" aria-label={alt}><slot /></diagram-view>
+
+<style>
+  diagram-view {
+    display: block;
+    margin-block: 1.375rem;
+    font-family: var(--font-sans);
+    break-inside: avoid;
+  }
+
+  /* Scripts are on, so the source is about to be replaced. */
+  @media (scripting: enabled) {
+    diagram-view:not([data-state='failed']) :global(pre) {
+      visibility: hidden;
+    }
+  }
+
+  diagram-view :global(svg) {
+    display: block;
+    height: auto;
+    margin-inline: auto;
+    print-color-adjust: exact;
+  }
+
+  /* Half a page at most, so a diagram rarely leaves a gap by moving to the next. */
+  @media print {
+    diagram-view :global(svg) {
+      max-height: 30rem;
+    }
+  }
+</style>
+
+<script>
+  import { diagramTheme } from '../../lib/diagram-colours';
+
+  const views: DiagramView[] = [];
+  let drawing = false;
+  let stale = false;
+
+  /** Draws every diagram on the page. A call made while drawing starts one more round after it. */
+  async function drawAll() {
+    stale = true;
+    for (const view of views) view.dataset['state'] = 'drawing';
+    if (drawing) return;
+    drawing = true;
+    while (stale) {
+      stale = false;
+      for (const view of [...views]) await view.draw();
+    }
+    drawing = false;
+    for (const view of views) view.dataset['state'] = view.failed ? 'failed' : 'done';
+  }
+
+  class DiagramView extends HTMLElement {
+    failed = false;
+    #source = '';
+
+    connectedCallback() {
+      this.#source ||= this.querySelector('code')?.textContent ?? '';
+      views.push(this);
+      void drawAll();
+    }
+
+    disconnectedCallback() {
+      views.splice(views.indexOf(this), 1);
+    }
+
+    async draw() {
+      try {
+        const { default: mermaid } = await import('mermaid');
+        // Mermaid measures the text, so the font must be there first.
+        const { fontFamily } = getComputedStyle(this);
+        await document.fonts.load(`1rem ${fontFamily}`);
+        // A quadrant chart has a fixed size. Fitted to the column, its text stays readable on phones.
+        const width = Math.min(500, this.clientWidth);
+        const label = Math.min(16, width / 24);
+        const colours = diagramTheme();
+        mermaid.initialize({
+          startOnLoad: false,
+          suppressErrorRendering: true,
+          look: 'handDrawn',
+          // Any fixed number: the strokes are the same on every draw.
+          handDrawnSeed: 1,
+          theme: 'base',
+          themeVariables: { ...colours, fontFamily },
+          // Mermaid has no hand-drawn look for these: they are always solid.
+          quadrantChart: {
+            chartWidth: width,
+            chartHeight: width,
+            titleFontSize: label * 1.25,
+            xAxisLabelFontSize: label,
+            yAxisLabelFontSize: label,
+            quadrantLabelFontSize: label,
+            pointLabelFontSize: Math.min(12, width / 30),
+          },
+        });
+        const { svg } = await mermaid.render(`diagram-${views.indexOf(this) + 1}`, this.#source);
+        this.innerHTML = svg;
+        // It brings its own background, so it can be read when printed from a dark theme.
+        this.querySelector('svg')!.style.background = colours.background;
+        this.failed = false;
+      } catch (error) {
+        this.failed = true;
+        console.error('Diagram failed:', error);
+      }
+    }
+  }
+
+  if (!customElements.get('diagram-view')) customElements.define('diagram-view', DiagramView);
+
+  // Preset, mode and tint changes, then the system's own light or dark.
+  document.addEventListener('themechange', drawAll);
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawAll);
+</script>

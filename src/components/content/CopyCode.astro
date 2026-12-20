@@ -1,5 +1,5 @@
 ---
-/** Adds a copy button to every code block in its slot. */
+/** Adds a copy button to every code block in its slot, except the source of a diagram. */
 import Check from 'phosphor-astro/Check.astro';
 import Copy from 'phosphor-astro/Copy.astro';
 ---
@@ -65,7 +65,7 @@ import Copy from 'phosphor-astro/Copy.astro';
       const template = this.querySelector('template')!;
       const status = this.querySelector('[role="status"]')!;
 
-      for (const pre of this.querySelectorAll('pre')) {
+      for (const pre of this.querySelectorAll('pre:not(diagram-view pre)')) {
         // Read before the button is added.
         const code = pre.textContent ?? '';
         const button = (template.content.cloneNode(true) as DocumentFragment).querySelector('button')!;

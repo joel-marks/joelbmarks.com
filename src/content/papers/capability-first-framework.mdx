@@ -8,6 +8,8 @@ published: 2026-05-20
 updated: 2026-06-05
 version: "1.1"
 ---
+import Diagram from '../../components/content/Diagram.astro';
+
 *Governing AI across the organisation, and protecting integrity where it counts most: the editorial chain.*
 
 Most organisations are told to approach AI from the top down: identify the dangers, standardise on a single corporate tool, and route every decision through central IT. This is governance-by-restriction. It is also, in most organisations, a fiction, because the capability it claims to install already exists, informally, among the staff who use these tools every day.
@@ -30,6 +32,8 @@ The consequence: the real risk is not that staff use AI. It is that they use it 
 
 Two variables describe where any organisation actually sits: how **active** its AI capability is, and how **structured** its governance is.
 
+<Diagram alt="A two-by-two chart titled 'Where does the organisation sit?' Governance runs from absent on the left to structured on the right. Capability runs from latent at the bottom to active at the top. The quadrants are Shadow adoption at top left, Resourceful adoption at top right, Dormant at bottom left and Constrained at bottom right. Three points are marked. Creatives, comms and coders are in Shadow adoption. Management and administration are low on capability and halfway along governance, between Dormant and Constrained. The target state is high in Resourceful adoption.">
+
 ```mermaid
 quadrantChart
     title Where does the organisation sit?
@@ -44,6 +48,8 @@ quadrantChart
     Management, administration: [0.50, 0.22]
 ```
 
+</Diagram>
+
 - **Dormant**: little use, little policy. Low risk, but also forgoing the gains and falling behind.
 - **Shadow adoption**: active, capable use with no governance wrapped around it. *This is where most organisations actually are.* High value being created, high exposure, invisible to leadership.
 - **Constrained**: heavy policy, suppressed capability. The failure mode of top-down consulting: compliant, governed, and quietly less effective than the day before.
@@ -57,6 +63,8 @@ Read this per team, not for the organisation as a whole. Most teams cluster in D
 
 Moving a team from Shadow to Resourceful is not a one-time project but a continuous cycle. It begins by surfacing the capability already present, runs through five domains, and returns to the start. Two things keep it turning: the tool landscape resets every few months, and capability compounds as people learn, so each pass surfaces more than the last. Resourceful adoption is not a finish line. It is the condition of keeping the cycle turning.
 
+<Diagram alt="A cycle of six steps, each leading to the next: surface capability and need, adapt policy to function, develop capability by role, make knowledge AI-ready, govern by role, align to values. An arrow labelled 'tools shift, people learn, repeat' leads from the last step back to the first.">
+
 ```mermaid
 flowchart TD
     A([Surface capability and need]) --> B[Adapt policy to function]
@@ -66,6 +74,8 @@ flowchart TD
     E --> F[Align to values]
     F -->|tools shift, people learn, repeat| A
 ```
+
+</Diagram>
 
 **1. Policy that adapts, not imposes.** Policy works best built on the baseline that already exists and extended to the realities of each function, rather than one rule written for all.
 

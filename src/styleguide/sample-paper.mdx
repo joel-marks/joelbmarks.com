@@ -1,3 +1,5 @@
+import Diagram from '../components/content/Diagram.astro';
+
 *An opening line in italics, to show the accent colour.*
 
 This paper is filler. It shows how **bold**, *italic* and [linked](/about/) text sit in a paragraph, along with `inline code` and a footnote.[^1] The lines run on long enough to judge the reading measure, the rhythm of the serif, and how the sheet holds one wide column at every window size.
@@ -28,9 +30,15 @@ It does not appear in the contents list.
 
 ## Diagram
 
-<figure class="diagram-placeholder">
-  <p>Mermaid diagram (Phase 6)</p>
-</figure>
+<Diagram alt="A sample diagram: a question leads to an answer, or back to itself.">
+
+```mermaid
+flowchart LR
+    A([Question]) --> B[Answer]
+    B -->|ask again| A
+```
+
+</Diagram>
 
 ## Code
 

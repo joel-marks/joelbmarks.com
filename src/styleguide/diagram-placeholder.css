@@ -1,9 +1,0 @@
-.diagram-placeholder {
-  display: grid;
-  place-items: center;
-  min-height: 12rem;
-  border: 1px dashed var(--accent);
-  border-radius: var(--radius);
-  color: var(--muted);
-  font-family: var(--font-sans);
-}

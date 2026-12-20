@@ -1,4 +1,4 @@
-import { getHeadings } from './sample-paper.md';
+import { getHeadings } from './sample-paper.mdx';
 
 /** Invented front matter for the sample paper. */
 export const samplePaper = {
