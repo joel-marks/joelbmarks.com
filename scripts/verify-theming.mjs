@@ -52,7 +52,8 @@ const server = createServer((request, response) => {
       const html = body.toString();
       const end = html.indexOf('</main>');
       response.write(html.slice(0, end));
-      setTimeout(() => response.end(html.slice(end)), 1500);
+      // Longer than the fonts and stylesheet take, or a late script would still beat first paint.
+      setTimeout(() => response.end(html.slice(end)), 4000);
     } else {
       response.end(body);
     }
