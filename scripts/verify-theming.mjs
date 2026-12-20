@@ -223,7 +223,78 @@ await Promise.all([
     await context.close();
   })(),
 
-  // 6. Code colours follow the preset.
+  // 6. The mode button, and that it and the panel agree both ways.
+  (async () => {
+    const { context, page } = await open({ colorScheme: 'light' });
+    await page.goto(origin);
+    const button = page.getByRole('button', { name: /^Colour mode/ });
+    const trigger = page.getByRole('button', { name: 'Display settings' });
+    const radio = (name) => page.locator(`[name="theme-mode"][value="${name}"]`);
+    const presetRadio = (name) => page.locator(`[name="theme-preset"][value="${name}"]`);
+    const status = page.locator('mode-button [role="status"]');
+    const look = () => page.evaluate(() => ({
+      name: document.querySelector('mode-button button').getAttribute('aria-label'),
+      icon: [...document.querySelectorAll('mode-button svg')].filter((el) => el.checkVisibility()).map((el) => el.classList[0]).join(),
+      radio: document.querySelector('[name="theme-mode"]:checked').value,
+      attribute: document.documentElement.dataset.mode ?? 'system',
+      stored: localStorage.getItem('theme-mode'),
+      disabled: document.querySelector('mode-button button').getAttribute('aria-disabled'),
+    }));
+    const is = (state, mode, next, stored = mode) =>
+      state.name === `Colour mode: ${mode}. Switch to ${next}.` && state.icon === mode && state.radio === mode &&
+      state.attribute === mode && state.stored === stored && state.disabled === 'false';
+
+    const first = await look();
+    await button.focus();
+    const steps = [];
+    for (const key of ['Enter', 'Space', 'Enter']) {
+      await page.keyboard.press(key);
+      steps.push({ ...(await look()), said: await status.textContent() });
+    }
+    report(is(first, 'system', 'light', null) && is(steps[0], 'light', 'dark') && is(steps[1], 'dark', 'system') && is(steps[2], 'system', 'light'),
+      'mode button steps light, dark, system, and the panel follows', JSON.stringify([first, ...steps]));
+    report(steps.map(({ said }) => said).join() === 'Colour mode: light,Colour mode: dark,Colour mode: system' &&
+      (await status.getAttribute('role')) === 'status', 'mode button announces each change');
+
+    await trigger.click();
+    const followed = [];
+    for (const [mode, next] of [['dark', 'system'], ['light', 'dark'], ['system', 'light'], ['dark', 'system']]) {
+      await radio(mode).check();
+      followed.push(is(await look(), mode, next));
+    }
+    report(followed.every(Boolean) && (await status.textContent()) === '', 'mode button follows the panel, without speaking over it');
+
+    await page.keyboard.press('Escape');
+    await page.reload();
+    report(is(await look(), 'dark', 'system'), 'mode button and panel agree after a reload');
+
+    await button.click(); // To system.
+    await button.click(); // To light, which must come back after a dark-only preset.
+    for (const [id, label] of [['monokai', 'Monokai'], ['monokai-dimmed', 'Monokai Dimmed']]) {
+      await trigger.click();
+      await presetRadio(id).check();
+      await page.keyboard.press('Escape');
+      const before = await look();
+      await button.focus();
+      await page.keyboard.press('Enter');
+      const note = page.locator('mode-button [popover]');
+      const reason = `${label} is dark only.`;
+      const shown = (await note.isVisible()) && (await note.textContent()) === reason && (await status.textContent()) === reason;
+      await page.keyboard.press('Escape');
+      const after = await look();
+      report(before.name === `Colour mode: dark. ${reason}` && before.icon === 'dark' && before.disabled === 'true' && before.radio === 'dark' &&
+        shown && !(await note.isVisible()) && JSON.stringify(before) === JSON.stringify(after) && after.stored === 'light',
+        `mode button under ${label}: dark, disabled, says why`, JSON.stringify(after));
+    }
+    await trigger.click();
+    await presetRadio('paper').check();
+    report(is(await look(), 'light', 'dark'), 'mode button returns to the saved mode');
+    await page.locator('[data-reset]').click();
+    report(is(await look(), 'system', 'light', null), 'reset returns the mode button to the default');
+    await context.close();
+  })(),
+
+  // 7. Code colours follow the preset.
   (async () => {
     const devServer = await dev({ root, logLevel: 'error', devToolbar: { enabled: false } });
     const seen = {};
@@ -240,7 +311,7 @@ await Promise.all([
       'code colours follow the preset', JSON.stringify(seen));
   })(),
 
-  // 7. Reduced motion.
+  // 8. Reduced motion.
   (async () => {
     const { context, page } = await open({ reducedMotion: 'reduce' });
     await page.goto(origin);
@@ -250,7 +321,7 @@ await Promise.all([
   })(),
 ]);
 
-// 8. Tailwind's default palette is gone, and semantic utilities work.
+// 9. Tailwind's default palette is gone, and semantic utilities work.
 {
   const css = readFileSync(join(root, 'src/styles/global.css'), 'utf8');
   const compiler = await compile(css, { base: join(root, 'src/styles'), onDependency() {} });
@@ -259,19 +330,24 @@ await Promise.all([
   report(!gone.length && resolves('text-accent-text'), 'default palette removed', gone.length ? `still resolve: ${gone}` : 'semantic utilities resolve');
 }
 
-// 9. A fully locked build ships no theming script, panel or storage code.
-{
+// 10. A fully locked build ships no theming script, panel or storage code. With
+// only the mode locked, the settings stay and the mode button goes.
+const buildLocked = (names) => {
   const out = mkdtempSync(join(tmpdir(), 'locked-'));
-  execFileSync('npx', ['astro', 'build', '--outDir', out], { cwd: root, env: { ...process.env, THEME_LOCKED: 'true' }, stdio: 'pipe' });
-  const files = readdirSync(out, { recursive: true }).filter((file) => /\.(html|js|css)$/.test(file));
-  const hits = files.flatMap((file) => {
-    const text = readFileSync(join(out, file), 'utf8');
-    return ['data-config', 'theme-settings', 'localStorage', 'siteTheme', 'theme-panel']
-      .filter((term) => text.includes(term))
-      .map((term) => `${file}: ${term}`);
-  });
-  report(!hits.length, 'locked build ships no theming code', hits.join(', ') || `checked ${files.join(', ')}`);
+  execFileSync('npx', ['astro', 'build', '--outDir', out], { cwd: root, env: { ...process.env, THEME_LOCKED: names }, stdio: 'pipe' });
+  const files = readdirSync(out, { recursive: true })
+    .filter((file) => /\.(html|js|css)$/.test(file))
+    .map((file) => [file, readFileSync(join(out, file), 'utf8')]);
   rmSync(out, { recursive: true });
+  return (terms) =>
+    files.flatMap(([file, text]) => terms.filter((term) => text.includes(term)).map((term) => `${file}: ${term}`));
+};
+{
+  const hits = buildLocked('preset,mode')(['data-config', 'theme-settings', 'mode-button', 'localStorage', 'siteTheme', 'theme-panel']);
+  report(!hits.length, 'locked build ships no theming code', hits.join(', '));
+  const find = buildLocked('mode');
+  const left = find(['<mode-button', '<fieldset data-setting="mode"']);
+  report(!left.length && find(['<fieldset data-setting="preset"']).length > 0, 'mode locked: no mode button or mode group, presets stay', left.join(', '));
 }
 
 await browser.close();

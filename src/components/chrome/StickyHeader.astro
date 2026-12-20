@@ -3,7 +3,7 @@
  * Keeps the header at the top of the window.
  *
  * Publishes its measured height as `--header-height`, so anchors and drawers
- * clear it at any width, and shows its rule only once the page has scrolled.
+ * clear it at any width and text size.
  */
 ---
 
@@ -15,18 +15,8 @@
     top: 0;
     z-index: 30;
     display: block;
-    border-bottom: 1px solid transparent;
+    border-bottom: 1px solid var(--border);
     background: var(--bg);
-  }
-
-  sticky-header[data-scrolled] {
-    border-bottom-color: var(--border);
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    sticky-header {
-      transition: border-color 0.2s ease;
-    }
   }
 </style>
 
@@ -34,12 +24,8 @@
   class StickyHeader extends HTMLElement {
     connectedCallback() {
       new ResizeObserver(() => {
-        document.documentElement.style.setProperty('--header-height', `${this.offsetHeight}px`);
+        document.documentElement.style.setProperty('--header-height', `${this.getBoundingClientRect().height}px`);
       }).observe(this);
-
-      const update = () => this.toggleAttribute('data-scrolled', window.scrollY > 0);
-      window.addEventListener('scroll', update, { passive: true });
-      update();
     }
   }
 

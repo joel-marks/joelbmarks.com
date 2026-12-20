@@ -40,7 +40,7 @@ const documentTitle = title ? `${title} | ${SITE_NAME}` : SITE_NAME;
   </head>
   <body>
     <a class="skip-link" href="#main" data-print="hide">Skip to content</a>
-    <SiteHeader><slot name="header-actions" /></SiteHeader>
+    <SiteHeader />
     <main id="main" tabindex="-1"><slot /></main>
     <SiteFooter />
     <BackToTop />

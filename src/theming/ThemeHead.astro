@@ -6,7 +6,7 @@
  * when a reader can change something.
  */
 import type { PresetId, SiteThemeSettings } from './presets';
-import { presetModes } from './presets';
+import { presetModes, presets } from './presets';
 import { readTokens } from './tokens';
 import headScript from './head-script.js?raw';
 
@@ -45,7 +45,9 @@ const config = {
     options: mode.options,
     fallback: mode.default,
   },
-  themeColours: Object.fromEntries(reachable.map((id) => [id, pageColours(id)])),
+  presets: Object.fromEntries(
+    reachable.map((id) => [id, { label: presets[id].label, colours: pageColours(id) }]),
+  ),
 };
 ---
 

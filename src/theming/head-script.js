@@ -1,7 +1,7 @@
 /**
  * Runs inline in <head>, before first paint, so a stored theme never flashes.
- * Also exposes the one function that applies a theme, for <theme-settings>.
- * Stored values are used only if this site allows them.
+ * Also holds the theme's state for the rest of the page: controls reach it
+ * through theme-state.ts. Stored values are used only if this site allows them.
  */
 (() => {
   const config = JSON.parse(document.currentScript.dataset.config);
@@ -20,20 +20,29 @@
 
   const state = { preset: read('preset'), mode: read('mode') };
 
-  const apply = () => {
-    root.dataset.theme = state.preset;
-    if (state.mode === 'system') delete root.dataset.mode;
-    else root.dataset.mode = state.mode;
+  /** The reader's choices, and what the preset makes of them. */
+  const current = () => {
+    const { label, colours } = config.presets[state.preset];
+    const modes = Object.keys(colours);
+    return { ...state, presetLabel: label, onlyMode: modes.length === 1 ? modes[0] : undefined };
+  };
 
-    const colours = config.themeColours[state.preset];
+  const apply = () => {
+    const { preset, mode, onlyMode } = current();
+    const shown = onlyMode ?? mode;
+    root.dataset.theme = preset;
+    if (shown === 'system') delete root.dataset.mode;
+    else root.dataset.mode = shown;
+
     for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
-      const mode = state.mode === 'system' ? meta.dataset.mode : state.mode;
-      meta.content = colours[mode] ?? Object.values(colours)[0];
+      meta.content = config.presets[preset].colours[shown === 'system' ? meta.dataset.mode : shown];
     }
+    document.dispatchEvent(new Event('themechange'));
   };
 
   window.siteTheme = {
-    state,
+    current,
+    modes: config.mode.options,
     /** Applies a choice and remembers it. */
     set(name, value) {
       if (!config[name].options.includes(value)) return;

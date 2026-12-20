@@ -12,13 +12,11 @@ export const navLinks: NavLink[] = [
   { label: 'About', href: '/about/' },
   { label: 'Papers', href: '/papers/' },
   { label: 'AI Use Demos', href: '/demos/' },
+  { label: 'Contact', href: '/contact/' },
 ];
 
 /** Linked from the footer only. */
-export const legalLinks: NavLink[] = [
-  { label: 'Contact', href: '/contact/' },
-  { label: 'Privacy', href: '/privacy/' },
-];
+export const legalLinks: NavLink[] = [{ label: 'Privacy', href: '/privacy/' }];
 
 export const socialLinks = [
   { label: 'LinkedIn', href: 'https://linkedin.com/in/joelbmarks', icon: 'linkedin' },
@@ -32,10 +30,11 @@ export const contactForm = {
   scriptVersion: '0.2.1',
 };
 
-/** `THEME_LOCKED=true npm run build` builds the site as if both settings were locked. */
-const policy = process.env.THEME_LOCKED === 'true' ? 'locked' : 'adjustable';
+/** For testing: `THEME_LOCKED=preset,mode npm run build` builds with those settings locked. */
+const locked = (process.env.THEME_LOCKED ?? '').split(',');
+const policy = (name: string) => (locked.includes(name) ? 'locked' : 'adjustable');
 
 export const themeSettings = defineThemeSettings({
-  preset: { default: 'paper', options: presetIds, policy },
-  mode: { default: 'system', options: ['light', 'dark', 'system'], policy },
+  preset: { default: 'paper', options: presetIds, policy: policy('preset') },
+  mode: { default: 'system', options: ['light', 'dark', 'system'], policy: policy('mode') },
 });

@@ -1,6 +1,6 @@
 ---
 /**
- * The menu below 640px: a button and a native popover, so opening, Escape,
+ * The menu on narrow screens: a button and a native popover, so opening, Escape,
  * clicking away and returning focus all work without JavaScript.
  */
 import List from 'phosphor-astro/List.astro';
@@ -13,8 +13,8 @@ const current = (href: string) => (href === Astro.url.pathname ? 'page' : undefi
 
 <div class="mobile-nav">
   <button type="button" popovertarget="mobile-menu" aria-label="Menu">
-    <List class="when-closed" width="22" height="22" aria-hidden="true" />
-    <X class="when-open" width="22" height="22" aria-hidden="true" />
+    <List class="when-closed" width="1.375rem" height="1.375rem" aria-hidden="true" />
+    <X class="when-open" width="1.375rem" height="1.375rem" aria-hidden="true" />
   </button>
 
   <nav id="mobile-menu" popover aria-label="Menu">
@@ -43,7 +43,7 @@ const current = (href: string) => (href === Astro.url.pathname ? 'page' : undefi
 </div>
 
 <style>
-  @media (min-width: 40rem) {
+  @media (min-width: 48rem) {
     .mobile-nav {
       display: none;
     }
@@ -93,7 +93,7 @@ const current = (href: string) => (href === Astro.url.pathname ? 'page' : undefi
   a:hover,
   a[aria-current] {
     text-decoration: underline;
-    text-decoration-thickness: 2px;
+    text-decoration-thickness: 0.125rem;
   }
 
   a[aria-current] {

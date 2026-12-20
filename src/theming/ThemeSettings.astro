@@ -3,11 +3,12 @@
  * The reader's display settings: a button that opens a panel of radio groups.
  *
  * Locked settings render no group. If everything is locked, nothing renders.
- * Without JavaScript the element stays hidden, because it could do nothing.
+ * Without JavaScript the element is gone, because it could do nothing. Until
+ * its script runs it keeps its place, so the header does not move.
  */
 import Palette from 'phosphor-astro/Palette.astro';
 import type { SiteThemeSettings } from './presets';
-import { modeLabels, presetModes, presets } from './presets';
+import { modeLabels, presets } from './presets';
 
 interface Props {
   settings: SiteThemeSettings;
@@ -22,27 +23,19 @@ const showMode = mode.policy === 'adjustable';
   (showPreset || showMode) && (
     <theme-settings>
       <button type="button" class="trigger" popovertarget="theme-panel" aria-label="Display settings">
-        <Palette width="20" height="20" aria-hidden="true" />
+        <Palette width="1.25rem" height="1.25rem" aria-hidden="true" />
       </button>
 
       <div id="theme-panel" class="panel" popover role="dialog" aria-label="Display settings">
         {showPreset && (
           <fieldset data-setting="preset">
             <legend>Theme</legend>
-            {preset.options.map((id) => {
-              const modes = presetModes(id);
-              return (
-                <label>
-                  <input
-                    type="radio"
-                    name="theme-preset"
-                    value={id}
-                    data-only-mode={modes.length === 1 ? modes[0] : undefined}
-                  />
-                  {presets[id].label}
-                </label>
-              );
-            })}
+            {preset.options.map((id) => (
+              <label>
+                <input type="radio" name="theme-preset" value={id} />
+                {presets[id].label}
+              </label>
+            ))}
           </fieldset>
         )}
 
@@ -64,10 +57,14 @@ const showMode = mode.policy === 'adjustable';
           Reset and clear
         </button>
       </div>
-      {/* Inside the condition, so a locked site ships neither. */}
+      {/* Inside the condition, so a locked site does not ship it. */}
       <style is:inline>
         theme-settings {
           &:not(:defined) {
+            visibility: hidden;
+          }
+
+          @media (scripting: none) {
             display: none;
           }
 
@@ -164,9 +161,6 @@ const showMode = mode.policy === 'adjustable';
           }
         }
       </style>
-      <script>
-        import './theme-settings';
-      </script>
     </theme-settings>
   )
 }
