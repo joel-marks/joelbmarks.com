@@ -11,16 +11,35 @@ import EntryList from '../components/content/EntryList.astro';
 import Prose from '../components/content/Prose.astro';
 import ContactForm from '../components/form/ContactForm.astro';
 import PaperSheet from '../components/paper/PaperSheet.astro';
+import { themeSettings } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { readTokens } from '../theming/tokens';
+import { presetTokens } from '../theming/preset-tokens';
 import { presetIds, presetModes, presets } from '../theming/presets';
-import paper from '../theming/presets/paper.css?raw';
+import CopyConfig from '../theming/CopyConfig.astro';
+import { TINT_STEP, tintCss } from '../theming/tint';
+import { formatTint } from '../theming/tint-format';
 import './diagram-placeholder.css';
 import { samplePaper } from './paper-data';
 import { Content as SamplePage } from './sample-page.md';
 import { Content as SamplePaper } from './sample-paper.md';
 
-const tokens = Object.keys(readTokens(paper, 'light'));
+const tokens = Object.keys(presetTokens('paper').light!);
+
+/** Three angles across each preset's range, or fewer if it is too short for three. */
+const round = (angle: number) => Math.round(angle / TINT_STEP) * TINT_STEP || 0;
+const tintDemos = presetIds.map((id) => {
+  const [from, to] = presets[id].tint;
+  // From -180 to +180 is a full circle, so its ends would look the same.
+  const ends = to - from === 360 ? [-120, 120] : [from, to];
+  const middle = round((ends[0]! + ends[1]!) / 2);
+  return { id, angles: [...new Set([ends[0]!, middle, ends[1]!])] };
+});
+const tintDemoCss = presetIds
+  .map((id) => {
+    const demo = `[data-tint-demo='${id}']`;
+    return `${tintCss(id, presetTokens(id), ` ${demo} > *`)}:root:not([data-theme='${id}']) ${demo}{display:none}`;
+  })
+  .join('');
 const callouts = ['note', 'info', 'tip', 'warning', 'danger'] as const;
 ---
 
@@ -31,6 +50,7 @@ const callouts = ['note', 'info', 'tip', 'warning', 'danger'] as const;
       Development only. Use the display settings in the header to switch between{' '}
       {presetIds.map((id) => `${presets[id].label} (${presetModes(id).join(', ')})`).join('; ')}.
     </p>
+    <CopyConfig settings={themeSettings} />
 
     <section data-guide="buttons" aria-labelledby="guide-buttons">
       <h2 id="guide-buttons">Buttons</h2>
@@ -106,6 +126,33 @@ const callouts = ['note', 'info', 'tip', 'warning', 'danger'] as const;
       </ul>
     </section>
 
+    <section data-guide="tint" aria-labelledby="guide-tint">
+      <h2 id="guide-tint">Tint</h2>
+      <p>Angles within this preset's range. Callouts and code keep their colours.</p>
+      <style is:inline set:html={tintDemoCss}></style>
+      {
+        tintDemos.map(({ id, angles }) => (
+          <div class="tints" data-tint-demo={id}>
+            {angles.map((angle) => (
+              <div style={`--tint: ${angle}`}>
+                <h3>{formatTint(angle)}</h3>
+                <p>
+                  Text with <a href="/about/">a link</a>.
+                </p>
+                <Button variant="accent">Accent</Button>
+                <p class="focus-sample">Focus ring</p>
+                <Callout type="info">
+                  <p>
+                    With <a href="/about/">a link</a>.
+                  </p>
+                </Callout>
+              </div>
+            ))}
+          </div>
+        ))
+      }
+    </section>
+
     <h2>Paper</h2>
     <p>Also <a href="/styleguide/paper/">on its own page</a>, in the real layout.</p>
   </div>
@@ -145,6 +192,25 @@ const callouts = ['note', 'info', 'tip', 'warning', 'danger'] as const;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.75rem;
+  }
+
+  .tints {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: 1.5rem;
+    margin-top: 1rem;
+  }
+
+  .tints h3 {
+    font-weight: 600;
+  }
+
+  .focus-sample {
+    width: fit-content;
+    margin-top: 1rem;
+    padding-inline: 0.5rem;
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
   }
 
   .swatches {

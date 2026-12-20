@@ -1,8 +1,8 @@
 ---
 /**
  * Every control a reader has over the theme: the settings panel, then the mode
- * button. Both follow theme-state.ts. If everything is locked, nothing renders
- * and no script ships.
+ * button. Both follow theme-state.ts. Each decides for itself whether to render.
+ * The script holds only what they need: see vite-plugin.ts.
  */
 import ModeButton from './ModeButton.astro';
 import type { SiteThemeSettings } from './presets';
@@ -21,10 +21,8 @@ const adjustable = Object.values(settings).some(({ policy }) => policy === 'adju
     <>
       <ThemeSettings settings={settings} />
       <ModeButton settings={settings} />
-      {/* One script for both, so they share one copy of the state module. */}
       <script>
-        import './theme-settings';
-        import './mode-button';
+        import 'virtual:theme-controls';
       </script>
     </>
   )

@@ -11,6 +11,7 @@ import { tableLabels } from './src/lib/table-labels.ts';
 import { taskListLabels } from './src/lib/task-lists.ts';
 import { styleguide } from './src/styleguide/integration.ts';
 import { shikiThemes } from './src/theming/presets.ts';
+import { themeControls } from './src/theming/vite-plugin.ts';
 
 const sans = ['ui-sans-serif', 'system-ui', 'sans-serif'];
 
@@ -67,5 +68,5 @@ export default defineConfig({
     },
   },
 
-  vite: { plugins: [tailwindcss()] },
+  vite: { plugins: [tailwindcss(), themeControls(themeSettings)] },
 });

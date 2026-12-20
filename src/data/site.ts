@@ -30,11 +30,9 @@ export const contactForm = {
   scriptVersion: '0.2.1',
 };
 
-/** For testing: `THEME_LOCKED=preset,mode npm run build` builds with those settings locked. */
-const locked = (process.env.THEME_LOCKED ?? '').split(',');
-const policy = (name: string) => (locked.includes(name) ? 'locked' : 'adjustable');
-
+/** The site's look. To change it, see src/theming/README.md. */
 export const themeSettings = defineThemeSettings({
-  preset: { default: 'paper', options: presetIds, policy: policy('preset') },
-  mode: { default: 'system', options: ['light', 'dark', 'system'], policy: policy('mode') },
+  preset: { default: 'paper', options: presetIds, policy: 'adjustable' },
+  mode: { default: 'system', options: ['light', 'dark', 'system'], policy: 'adjustable' },
+  tint: { default: 0, policy: 'adjustable' },
 });

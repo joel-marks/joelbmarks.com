@@ -1,26 +1,33 @@
 ---
 /**
- * The reader's display settings: a button that opens a panel of radio groups.
+ * The reader's display settings: a button that opens a panel of radio groups,
+ * and the tint slider.
  *
- * Locked settings render no group. If everything is locked, nothing renders.
+ * Locked settings render no group. If the preset and the tint are both locked,
+ * nothing renders: the mode has its own button.
  * Without JavaScript the element is gone, because it could do nothing. Until
  * its script runs it keeps its place, so the header does not move.
  */
 import Palette from 'phosphor-astro/Palette.astro';
 import type { SiteThemeSettings } from './presets';
 import { modeLabels, presets } from './presets';
+import CopyConfig from './CopyConfig.astro';
+import TintSlider from './TintSlider.astro';
 
 interface Props {
   settings: SiteThemeSettings;
 }
 
-const { preset, mode } = Astro.props.settings;
+const { settings } = Astro.props;
+const { preset, mode, tint } = settings;
 const showPreset = preset.policy === 'adjustable';
 const showMode = mode.policy === 'adjustable';
+// The mode button is enough for the mode alone.
+const showPanel = showPreset || tint.policy === 'adjustable';
 ---
 
 {
-  (showPreset || showMode) && (
+  showPanel && (
     <theme-settings>
       <button type="button" class="trigger" popovertarget="theme-panel" aria-label="Display settings">
         <Palette width="1.25rem" height="1.25rem" aria-hidden="true" />
@@ -52,10 +59,12 @@ const showMode = mode.policy === 'adjustable';
         )}
 
         {showMode && <p class="note" role="status" />}
+        <TintSlider settings={settings} />
         <p class="note">Your choices are saved in this browser only.</p>
         <button type="button" class="reset" data-reset>
           Reset and clear
         </button>
+        <CopyConfig settings={settings} />
       </div>
       {/* Inside the condition, so a locked site does not ship it. */}
       <style is:inline>
@@ -137,7 +146,7 @@ const showMode = mode.policy === 'adjustable';
             cursor: not-allowed;
           }
 
-          input {
+          input[type='radio'] {
             width: 1.1rem;
             height: 1.1rem;
             margin: 0;

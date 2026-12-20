@@ -15,11 +15,20 @@ export interface ThemeState {
   onlyMode?: ResolvedMode;
 }
 
+/** Degrees of hue shift. 0 is off. */
+interface Tint {
+  /** The value in use, and how far the current preset lets it go. */
+  current(): { value: number; from: number; to: number };
+  set(value: number): void;
+}
+
 interface SiteTheme {
   readonly modes: readonly Mode[];
   current(): ThemeState;
   set(name: 'preset' | 'mode', value: string): void;
   reset(): void;
+  /** Set up by tint-head.js, and missing when the tint is locked. */
+  tint?: Tint;
 }
 
 declare global {
@@ -31,7 +40,10 @@ declare global {
 
 export const theme = window.siteTheme;
 
-/** Calls `update` now and after every change, whichever control made it. */
+/**
+ * Calls `update` now and after every change, whichever control made it: preset,
+ * mode or tint. Anything that draws with the theme's colours can use it to redraw.
+ */
 export function watchTheme(update: (state: ThemeState) => void) {
   document.addEventListener('themechange', () => update(theme.current()));
   update(theme.current());

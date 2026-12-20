@@ -1,0 +1,52 @@
+---
+/**
+ * Development only: copies the look on screen as settings for src/data/site.ts.
+ * The workflow is in README.md.
+ *
+ * The script is inline because Astro writes every module it finds to the build.
+ */
+import type { SiteThemeSettings } from './presets';
+import { presetIds } from './presets';
+import copyScript from './copy-config.js?raw';
+
+interface Props {
+  settings: SiteThemeSettings;
+}
+
+const { settings } = Astro.props;
+const everyPreset = settings.preset.options.join() === presetIds.join();
+---
+
+{
+  import.meta.env.DEV && (
+    <copy-config data-settings={JSON.stringify(settings)} data-every-preset={everyPreset ? '' : undefined}>
+      <button type="button">Copy site config</button>
+      <span role="status" />
+      <pre tabindex="0" hidden />
+      <style is:inline>
+        copy-config {
+          display: block;
+          margin-top: 0.75rem;
+          font: 400 0.85rem/1.5 var(--font-sans);
+
+          button {
+            padding: 0.6rem 1.1rem;
+            border: 1px dashed var(--button-border);
+            border-radius: var(--radius);
+            background: var(--button-bg);
+            color: var(--button-fg);
+            font: 500 0.95rem/1.2 var(--font-sans);
+            cursor: pointer;
+          }
+
+          pre {
+            margin-top: 0.75rem;
+            font: 400 0.8125rem/1.5 var(--font-mono);
+            white-space: pre-wrap;
+          }
+        }
+      </style>
+      <script is:inline set:html={copyScript} />
+    </copy-config>
+  )
+}

@@ -3,12 +3,21 @@
  *
  * Text needs 4.5:1. Focus rings, icons, control borders and accent lines need
  * 3:1. Table borders need 2:1, our own rule, so that a grid can be seen. Any
- * failure exits 1 and stops the build. Syntax colours must reach 4.5:1 in Paper and Default.
- * Other presets use code themes as published, so theirs are only reported.
+ * failure exits 1 and stops the build. Syntax colours must reach 4.5:1 in Paper
+ * and Default. Other presets use code themes as published, so theirs are only
+ * reported.
+ *
+ * Then the tint: every pair again at every step of the hue shift, as an sRGB and
+ * as a wide-gamut screen would show it. Each preset's safe range is the run of
+ * passing steps around 0, in all its modes. It is recorded in presets.ts as
+ * `tint`. A record that differs from the sweep fails. `--write` updates it.
  */
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { bundledThemes } from 'shiki';
+import { contrast, flatten, parse, screens, shiftHue } from '../src/theming/colour.ts';
 import { customCodeThemes, presetIds, presetModes, presets } from '../src/theming/presets.ts';
+import { formatTint } from '../src/theming/tint-format.ts';
+import { TINT_LIMIT, TINT_STEP, TINTED_TOKENS } from '../src/theming/tint.ts';
 import { readTokens } from '../src/theming/tokens.ts';
 
 const TEXT = 4.5;
@@ -23,6 +32,7 @@ const pairs = [
     ...['fg', 'heading', 'muted', 'accent-text'].map((fg) => [fg, bg, TEXT]),
     ...['accent', 'border-control', 'focus'].map((fg) => [fg, bg, GRAPHIC]),
     ['table-border', bg, TABLE],
+    ['heading', 'quote-bg', TEXT, bg],
     ...CALLOUTS.flatMap((name) => [
       [`callout-${name}`, `callout-${name}-bg`, TEXT, bg],
       ['heading', `callout-${name}-bg`, TEXT, bg],
@@ -38,26 +48,46 @@ const pairs = [
   ['success', 'code-bg', GRAPHIC],
 ];
 
-const channels = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-
-/** Flattens an 8-digit hex colour onto an opaque one. */
-function flatten(hex, under) {
-  const alpha = hex.length === 9 ? parseInt(hex.slice(7), 16) / 255 : 1;
-  const below = channels(under);
-  return channels(hex).map((value, i) => value * alpha + below[i] * (1 - alpha));
+/** Every colour the pairs name, with the tint turned by `degrees`. At 0 nothing is converted. */
+function palette(tokens, degrees = 0) {
+  const colours = Object.fromEntries(
+    Object.entries(tokens).map(([name, hex]) => {
+      const colour = parse(hex);
+      return [name, degrees && TINTED_TOKENS.includes(name) ? shiftHue(colour, degrees) : colour];
+    }),
+  );
+  // Quotes in papers sit on a wash of the accent. See prose.css.
+  return { ...colours, 'quote-bg': { ...colours.accent, alpha: 0.08 } };
 }
 
-function luminance(rgb) {
-  const [r, g, b] = rgb.map((value) => {
-    const s = value / 255;
-    return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
+const measure = (colours) =>
+  pairs.map(([fg, bg, minimum, under = 'bg']) => ({
+    ratio: contrast(colours[fg], flatten(colours[bg], colours[under])),
+    minimum,
+    name: `${fg} on ${/^(?:callout|quote)/.test(bg) ? `${bg} over ${under}` : bg}`,
+  }));
 
-function contrast(a, b) {
-  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return (light + 0.05) / (dark + 0.05);
+/** The worst failing pair at this angle, on any screen, or nothing. */
+const worstFailure = (tokens, degrees) =>
+  Object.values(screens)
+    .flatMap((screen) => {
+      const shown = Object.entries(palette(tokens, degrees)).map(([name, colour]) => [name, screen(colour)]);
+      return measure(Object.fromEntries(shown));
+    })
+    .filter(({ ratio, minimum }) => ratio < minimum)
+    .sort((a, b) => a.ratio / a.minimum - b.ratio / b.minimum)[0];
+
+/** Walks from 0 one way until a mode fails. */
+function reach(modes, direction) {
+  for (let angle = TINT_STEP; angle <= TINT_LIMIT; angle += TINT_STEP) {
+    for (const [mode, tokens] of modes) {
+      const failure = worstFailure(tokens, angle * direction);
+      if (!failure) continue;
+      const why = `${formatTint(angle * direction)} fails in ${mode}: ${failure.name} ${failure.ratio.toFixed(2)}, needs ${failure.minimum}`;
+      return { to: (angle - TINT_STEP) * direction || 0, why };
+    }
+  }
+  return { to: TINT_LIMIT * direction };
 }
 
 /** Syntax colours under 4.5:1 on this preset's code background. */
@@ -70,17 +100,19 @@ async function lowSyntaxColours(themeName, codeBg) {
     .map((value) => value?.toLowerCase())
     .filter((value) => /^#(?:[\da-f]{6}|[\da-f]{8})$/.test(value ?? ''));
   return [...new Set(colours)]
-    .map((value) => [value, contrast(flatten(value, codeBg), channels(codeBg))])
+    .map((value) => [value, contrast(flatten(parse(value), parse(codeBg)), parse(codeBg))])
     .filter(([, ratio]) => ratio < TEXT);
 }
 
+const write = process.argv.includes('--write');
+const presetsFile = new URL('../src/theming/presets.ts', import.meta.url);
 let failures = 0;
 let tokenNames;
 
 for (const id of presetIds) {
   const css = readFileSync(new URL(`../src/theming/presets/${id}.css`, import.meta.url), 'utf8');
-  for (const mode of presetModes(id)) {
-    const tokens = readTokens(css, mode);
+  const modes = presetModes(id).map((mode) => [mode, readTokens(css, mode)]);
+  for (const [mode, tokens] of modes) {
     const names = Object.keys(tokens).sort().join();
     tokenNames ??= names;
     if (names !== tokenNames) {
@@ -88,21 +120,15 @@ for (const id of presetIds) {
       failures++;
     }
 
-    let lowest = Infinity;
-    let failed = 0;
-    for (const [fg, bg, minimum, under = 'bg'] of pairs) {
-      const background = flatten(tokens[bg], tokens[under]);
-      const ratio = contrast(channels(tokens[fg]), background);
-      lowest = Math.min(lowest, ratio / minimum);
-      if (ratio < minimum) {
-        failed++;
-        const place = bg.startsWith('callout') ? `${bg} over ${under}` : bg;
-        console.error(`FAIL  ${id} ${mode}: ${fg} ${tokens[fg]} on ${place}: ${ratio.toFixed(2)}, needs ${minimum}`);
-      }
+    const results = measure(palette(tokens));
+    const failed = results.filter(({ ratio, minimum }) => ratio < minimum);
+    for (const { name, ratio, minimum } of failed) {
+      console.error(`FAIL  ${id} ${mode}: ${name}: ${ratio.toFixed(2)}, needs ${minimum}`);
     }
-    failures += failed;
-    if (!failed) {
-      console.log(`pass  ${id} ${mode}: ${pairs.length} pairs, tightest at ${lowest.toFixed(2)}x its minimum`);
+    failures += failed.length;
+    if (!failed.length) {
+      const tightest = Math.min(...results.map(({ ratio, minimum }) => ratio / minimum));
+      console.log(`pass  ${id} ${mode}: ${results.length} pairs, tightest at ${tightest.toFixed(2)}x its minimum`);
     }
 
     const low = await lowSyntaxColours(presets[id].code[mode], tokens['code-bg']);
@@ -116,10 +142,25 @@ for (const id of presetIds) {
       }
     }
   }
+
+  const [down, up] = [reach(modes, -1), reach(modes, 1)];
+  const range = `[${down.to}, ${up.to}]`;
+  const recorded = `[${presets[id].tint.join(', ')}]`;
+  const limits = [down.why, up.why].filter(Boolean).join('; ') || 'full circle';
+  if (range !== recorded && write) {
+    const source = readFileSync(presetsFile, 'utf8');
+    const field = new RegExp(`(\\n  '?${id}'?: \\{[^}]*?\\{[^}]*\\}[^}]*?tint: )\\[[^\\]]*\\]`);
+    if (!field.test(source)) throw new Error(`No tint field for ${id} in presets.ts`);
+    writeFileSync(presetsFile, source.replace(field, (_, start) => start + range));
+  } else if (range !== recorded) {
+    failures++;
+    console.error(`FAIL  ${id} tint: presets.ts records ${recorded}, the sweep gives ${range}. Run npm run tint:ranges`);
+  }
+  console.log(`tint  ${id}: ${formatTint(down.to)} to ${formatTint(up.to)} (${limits})`);
 }
 
 if (failures) {
-  console.error(`\nContrast gate failed: ${failures} pair${failures === 1 ? '' : 's'} below the minimum.`);
+  console.error(`\nContrast gate failed: ${failures} problem${failures === 1 ? '' : 's'}.`);
   process.exit(1);
 }
 console.log('\nContrast gate passed.');

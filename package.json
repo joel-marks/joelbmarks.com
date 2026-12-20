@@ -11,10 +11,13 @@
     "check": "astro check",
     "check:colors": "node scripts/check-raw-colors.mjs",
     "check:contrast": "node scripts/check-contrast.mjs",
+    "tint:ranges": "node scripts/check-contrast.mjs --write",
     "lint:css": "stylelint \"src/**/*.{css,astro}\" --max-warnings 0 && node scripts/check-sizes.mjs",
     "build": "npm run check:colors && npm run lint:css && npm run check:contrast && astro build",
     "preview": "astro preview",
     "verify:theming": "node scripts/verify-theming.mjs",
+    "verify:tint": "node scripts/verify-tint.mjs",
+    "verify:config": "node scripts/verify-config.mjs",
     "verify:components": "node scripts/verify-components.mjs",
     "verify:pages": "node scripts/verify-pages.mjs"
   },

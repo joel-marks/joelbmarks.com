@@ -45,7 +45,7 @@
     modes: config.mode.options,
     /** Applies a choice and remembers it. */
     set(name, value) {
-      if (!config[name].options.includes(value)) return;
+      if (!config[name].key || !config[name].options.includes(value)) return;
       state[name] = value;
       apply();
       try {
@@ -54,7 +54,7 @@
         // Storage is blocked: the choice still applies to this page.
       }
     },
-    /** Returns to the defaults and deletes everything stored. */
+    /** Returns to the defaults and deletes everything stored. `themereset` tells add-ons to. */
     reset() {
       for (const name of ['preset', 'mode']) {
         state[name] = config[name].fallback;
@@ -64,6 +64,7 @@
           // Nothing was stored.
         }
       }
+      document.dispatchEvent(new Event('themereset'));
       apply();
     },
   };
