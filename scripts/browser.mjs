@@ -68,7 +68,8 @@ export async function serve(folder) {
   return { origin: `http://127.0.0.1:${server.address().port}`, close: () => server.close() };
 }
 
-export const browser = await chromium.launch();
+// On Linux, hinting rounds the width of each letter, which spaces text unevenly in PDFs.
+export const browser = await chromium.launch({ args: ['--font-render-hinting=none'] });
 
 export const open = async (options = {}, stored = {}) => {
   const context = await browser.newContext({ viewport: { width: 900, height: 700 }, ...options });
