@@ -123,14 +123,15 @@ async () => {
 
   await page.reload({ waitUntil: 'networkidle' });
   const order = [];
-  for (let i = 0; i < 9; i++) {
+  for (let i = 0; i < 10; i++) {
     await page.keyboard.press('Tab');
     order.push(await focused(page));
   }
-  const expected = ['Skip to content', 'Joel B. Marks', 'About', 'Papers', 'AI Use Demos', 'LinkedIn', 'GitHub', 'On this page', 'Display settings'];
+  const expected = ['Skip to content', 'Joel B. Marks', 'About', 'Papers', 'AI Use Demos', 'Contact', 'LinkedIn', 'GitHub', 'Display settings', 'Colour mode: system. Switch to light.'];
   report(order.join() === expected.join(), 'header tab order', order.join(' > '));
 
   const settings = page.getByRole('dialog', { name: 'Display settings' });
+  await page.getByRole('button', { name: 'Display settings' }).focus();
   await page.keyboard.press('Enter');
   const opened = await settings.isVisible();
   await page.keyboard.press('Tab');
@@ -162,14 +163,14 @@ async () => {
 ...[390, 1440].map((width) => async () => {
   const page = await open('/styleguide/paper/', { viewport: { width, height: 844 } });
   const drawer = page.locator('#paper-contents');
-  const reached = await tabTo(page, 'On this page');
+  const reached = await tabTo(page, 'Contents');
   await page.keyboard.press('Enter');
   await page.waitForTimeout(350);
   const opened = await drawer.isVisible();
   const inside = await focused(page);
   await page.keyboard.press('Escape');
   await page.waitForTimeout(350);
-  report(reached && opened && inside === 'Close' && !(await drawer.isVisible()) && (await focused(page)) === 'On this page',
+  report(reached && opened && inside === 'Close' && !(await drawer.isVisible()) && (await focused(page)) === 'Contents',
     `contents drawer at ${width}px: Escape closes, focus returns`);
 
   await page.keyboard.press('Enter');
@@ -177,13 +178,13 @@ async () => {
   await page.keyboard.press('Enter');
   await page.waitForTimeout(350);
   const byButton = !(await drawer.isVisible());
-  await page.getByRole('button', { name: 'On this page' }).click();
+  await page.getByRole('button', { name: 'Contents' }).click();
   await page.waitForTimeout(350);
   await page.mouse.click(10, 400);
   await page.waitForTimeout(350);
   report(byButton && !(await drawer.isVisible()), `contents drawer at ${width}px: close button and backdrop close it`);
 
-  await page.getByRole('button', { name: 'On this page' }).click();
+  await page.getByRole('button', { name: 'Contents' }).click();
   await drawer.getByRole('link', { name: 'Table' }).click();
   await page.waitForTimeout(1200);
   const current = await page.locator('#paper-contents [aria-current]').textContent();
@@ -198,7 +199,7 @@ async () => {
   const page = await open('/styleguide/paper/', { viewport: { width: 1536, height: 900 } });
   const rail = await page.locator('#paper-contents').boundingBox();
   const sheet = await page.locator('.sheet').boundingBox();
-  const toggle = await page.getByRole('button', { name: 'On this page' }).isVisible();
+  const toggle = await page.getByRole('button', { name: 'Contents' }).isVisible();
   report(!toggle && rail.x >= sheet.x + sheet.width && rail.x + rail.width <= 1536, 'contents rail from 1536px');
   await page.evaluate(() => window.scrollTo({ top: 1200, behavior: 'instant' }));
   await page.waitForTimeout(100);

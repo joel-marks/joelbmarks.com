@@ -2,8 +2,8 @@
 /**
  * A paper's contents and PDF link.
  *
- * Below 1536px it is a drawer: a native popover, so Escape, clicking away and
- * returning focus need no script. From 1536px it is a rail beside the sheet.
+ * Below 96rem it is a drawer: a native popover, so Escape, clicking away and
+ * returning focus need no script. From 96rem it is a rail beside the sheet.
  * The script marks the part being read.
  */
 import type { MarkdownHeading } from 'astro';
@@ -21,7 +21,7 @@ const entries = contentsTree(headings);
 ---
 
 <table-of-contents data-print="hide">
-  <nav id="paper-contents" popover aria-label="On this page">
+  <nav id="paper-contents" popover aria-label="Contents">
     <button
       type="button"
       class="close"
@@ -30,7 +30,7 @@ const entries = contentsTree(headings);
       aria-label="Close"
       autofocus
     >
-      <X width="20" height="20" aria-hidden="true" />
+      <X width="1.25rem" height="1.25rem" aria-hidden="true" />
     </button>
     <div class="inner">
       {
@@ -122,7 +122,7 @@ const entries = contentsTree(headings);
     border-top: 1px solid var(--border);
   }
 
-  @media (max-width: 95.99rem) and (prefers-reduced-motion: no-preference) {
+  @media (prefers-reduced-motion: no-preference) {
     nav,
     nav::backdrop {
       transition:
@@ -153,7 +153,7 @@ const entries = contentsTree(headings);
 
   /*
    * The rail hangs off the sheet, so the sheet stays centred. It needs
-   * 744px each side of the centre, plus room for a scrollbar.
+   * 46.5rem each side of the centre, plus room for a scrollbar.
    */
   @media (min-width: 96rem) {
     nav {
@@ -167,7 +167,12 @@ const entries = contentsTree(headings);
       overflow: visible;
       border: 0;
       background: none;
-      font-size: 0.8rem;
+      font-size: 0.875rem;
+    }
+
+    nav:not(:popover-open) {
+      transform: none;
+      transition: none;
     }
 
     .inner {
@@ -199,13 +204,15 @@ const entries = contentsTree(headings);
       for (const link of links) link.addEventListener('click', () => drawer.hidePopover());
       window.matchMedia('(min-width: 96rem)').addEventListener('change', () => drawer.hidePopover());
 
-      // The current part is the last heading above a line a fifth of the way
-      // down, which is where a followed link lands.
+      // The current part is the last heading at or above where a followed link
+      // lands, which its scroll margin sets.
       let queued = false;
       const mark = () => {
         queued = false;
-        const line = window.innerHeight * 0.2 + 4;
-        const current = parts.findLast(({ heading }) => heading.getBoundingClientRect().top <= line);
+        const current = parts.findLast(({ heading }) => {
+          const landing = parseFloat(getComputedStyle(heading).scrollMarginTop);
+          return heading.getBoundingClientRect().top <= landing + 4;
+        });
         for (const { link } of parts) {
           if (link === current?.link) link.setAttribute('aria-current', 'location');
           else link.removeAttribute('aria-current');

@@ -3,6 +3,7 @@
 import type { MarkdownHeading } from 'astro';
 import ArrowLeft from 'phosphor-astro/ArrowLeft.astro';
 import Prose from '../content/Prose.astro';
+import ContentsButton from './ContentsButton.astro';
 import PaperMeta from './PaperMeta.astro';
 import TableOfContents from './TableOfContents.astro';
 
@@ -23,13 +24,14 @@ const { title, subtitle, headings, slug, ...meta } = Astro.props;
 
 <div class="paper">
   <article class="sheet">
+    <ContentsButton />
     <div class="column">
       <h1>{title}</h1>
       {subtitle && <p class="subtitle">{subtitle}</p>}
       <PaperMeta {...meta} />
       <Prose variant="paper"><slot /></Prose>
       <p class="back" data-print="hide">
-        <a href="/papers/"><ArrowLeft width="16" height="16" aria-hidden="true" />All papers</a>
+        <a href="/papers/"><ArrowLeft width="1rem" height="1rem" aria-hidden="true" />All papers</a>
       </p>
     </div>
   </article>
@@ -38,15 +40,19 @@ const { title, subtitle, headings, slug, ...meta } = Astro.props;
 
 <style>
   .paper {
+    --sheet-padding: clamp(1.25rem, 4vw, 2.5rem);
+    --sheet-radius: 0.625rem;
+
     position: relative;
     max-width: var(--container-site);
     margin-inline: auto;
   }
 
   .sheet {
-    padding: clamp(2rem, 5vw, 3.5rem) clamp(1.25rem, 4vw, 2.5rem);
+    container: sheet / inline-size;
+    padding: clamp(2rem, 5vw, 3.5rem) var(--sheet-padding);
     border: 1px solid var(--border);
-    border-radius: 10px;
+    border-radius: var(--sheet-radius);
     background: var(--surface);
     box-shadow: 0 1px 3px color-mix(in srgb, black 4%, transparent);
   }

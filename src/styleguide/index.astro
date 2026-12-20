@@ -7,9 +7,9 @@ import LinkedinLogo from 'phosphor-astro/LinkedinLogoFill.astro';
 import Button from '../components/content/Button.astro';
 import Callout from '../components/content/Callout.astro';
 import EntryCard from '../components/content/EntryCard.astro';
+import EntryList from '../components/content/EntryList.astro';
 import Prose from '../components/content/Prose.astro';
 import ContactForm from '../components/form/ContactForm.astro';
-import ContentsToggle from '../components/paper/ContentsToggle.astro';
 import PaperSheet from '../components/paper/PaperSheet.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { readTokens } from '../theming/tokens';
@@ -25,8 +25,6 @@ const callouts = ['note', 'info', 'tip', 'warning', 'danger'] as const;
 ---
 
 <BaseLayout title="Styleguide" description="Every component, for development only.">
-  <ContentsToggle slot="header-actions" />
-
   <div class="guide">
     <h1>Styleguide</h1>
     <p>
@@ -67,19 +65,21 @@ const callouts = ['note', 'info', 'tip', 'warning', 'danger'] as const;
 
     <section data-guide="cards" aria-labelledby="guide-cards">
       <h2 id="guide-cards">Entry cards</h2>
-      <EntryCard
-        title="A sample paper with a title long enough to wrap onto a second line"
-        href="/papers/sample/"
-        summary="One sentence that says what the paper is about."
-        published={samplePaper.published}
-        author={samplePaper.author}
-      />
-      <EntryCard
-        title="A sample demo"
-        href="/demos/sample/"
-        summary="One sentence that says what the demo does."
-        published={samplePaper.published}
-      />
+      <EntryList>
+        <EntryCard
+          title="A sample paper with a title long enough to wrap onto a second line"
+          href="/papers/sample/"
+          summary="One sentence that says what the paper is about."
+          published={samplePaper.published}
+          author={samplePaper.author}
+        />
+        <EntryCard
+          title="A sample demo"
+          href="/demos/sample/"
+          summary="One sentence that says what the demo does."
+          published={samplePaper.published}
+        />
+      </EntryList>
     </section>
 
     <section data-guide="form" aria-labelledby="guide-form">

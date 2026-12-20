@@ -1,7 +1,6 @@
 ---
-/** A paper: its sheet, and the contents toggle in the header. */
+/** A paper on its sheet. */
 import type { ComponentProps } from 'astro/types';
-import ContentsToggle from '../components/paper/ContentsToggle.astro';
 import PaperSheet from '../components/paper/PaperSheet.astro';
 import BaseLayout from './BaseLayout.astro';
 
@@ -20,6 +19,5 @@ const { description, ...paper } = Astro.props;
   updated={paper.updated}
 >
   <slot name="head" slot="head" />
-  <ContentsToggle slot="header-actions" />
   <PaperSheet {...paper}><slot /></PaperSheet>
 </BaseLayout>

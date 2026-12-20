@@ -10,7 +10,7 @@ const { slug } = Astro.props;
 ---
 
 <a href={`/papers/${slug}.pdf`} download>
-  <DownloadSimple width="14" height="14" aria-hidden="true" />
+  <DownloadSimple width="1em" height="1em" aria-hidden="true" />
   Download PDF
 </a>
 
@@ -20,7 +20,7 @@ const { slug } = Astro.props;
     align-items: center;
     gap: 0.4em;
     color: var(--muted);
-    font: 400 0.8rem/1.5 var(--font-sans);
+    font-family: var(--font-sans);
     text-decoration: none;
   }
 
