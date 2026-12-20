@@ -98,6 +98,8 @@ async function makePdf(slug) {
 async function makeShareImage() {
   const visited = await visit('/', { viewport: { width: 1200, height: 630 } });
   const { page } = visited;
+  // No room for a scrollbar, which would cut the header's line short on Linux.
+  await page.addStyleTag({ content: 'html { scrollbar-gutter: auto !important; scrollbar-width: none; }' });
   await fontsReady(page);
   await page.screenshot({ path: join(dist, 'og.png'), animations: 'disabled' });
 
