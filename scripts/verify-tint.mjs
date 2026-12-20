@@ -3,16 +3,16 @@
  *
  * The heart of it: at 0, every colour equals that of a build without the slider,
  * and at every other angle only the listed tokens move, to the colours the
- * contrast gate predicted.
+ * contrast gate predicted. Presets with too short a range must offer no tint.
  */
 import { join } from 'node:path';
 import { dev } from 'astro';
-import { inSrgb, parse, screens, shiftHue } from '../src/theming/colour.ts';
-import { presetIds, presetModes, presets } from '../src/theming/presets.ts';
+import { inSrgb, screens } from '../src/theming/colour.ts';
+import { presetIds, presetModes, presets, presetWash } from '../src/theming/presets.ts';
 import { formatTint } from '../src/theming/tint-format.ts';
-import { TINT_STEP, TINTED_TOKENS } from '../src/theming/tint.ts';
+import { MOVED_TOKENS, TINT_STEP, tintedPalette, usableRange } from '../src/theming/tint.ts';
 import {
-  browser, computedTokens, differences, filesWith, finish, near, open, paintedColours, report, root, serve, settings,
+  browser, computedTokens, differences, filesWith, finish, mayMove, near, open, paintedColours, report, root, serve, settings,
   tintTerms, tokenNames, tokens, withSettings,
 } from './browser.mjs';
 
@@ -24,9 +24,14 @@ const choose = (page, id, mode) =>
     window.siteTheme.set('mode', value);
   }, [id, mode]);
 const angles = (id) => {
-  const [from, to] = presets[id].tint;
+  const [from, to] = usableRange(presets[id].tint);
   return Array.from({ length: (to - from) / TINT_STEP + 1 }, (_, i) => from + i * TINT_STEP);
 };
+const hasTint = (id) => angles(id).length > 1;
+/** Any angle the preset allows, or one it must ignore. */
+const someAngle = (id) => angles(id).find(Boolean) ?? 120;
+const predicted = (id, mode, angle) => tintedPalette(tokens(id, mode), angle, presetWash(id));
+const eightBit = (colour) => screens.srgb(colour).rgb.map((value) => Math.round(value * 255));
 
 await Promise.all([
   // 1. Zero, against a build with the tint locked. And what that build ships.
@@ -54,8 +59,8 @@ await Promise.all([
         window.siteTheme.tint.set(0);
         const { dataset, style } = document.documentElement;
         return { moved, left: 'tint' in dataset || style.getPropertyValue('--tint') !== '' };
-      }, angles(id).find(Boolean));
-      if (!attributes.moved || attributes.left) wrong.push(`${id} ${mode} ${JSON.stringify(attributes)}`);
+      }, someAngle(id));
+      if (attributes.moved !== hasTint(id) || attributes.left) wrong.push(`${id} ${mode} ${JSON.stringify(attributes)}`);
       wrong.push(...differences(expected, await computedTokens(b.page)).map((name) => `${id} ${mode} ${name} after returning to 0`));
     }
     report(!wrong.length, 'at 0, colours equal the build without the slider',
@@ -90,10 +95,10 @@ await Promise.all([
         probe.remove();
         return {
           code: of('.astro-code, .astro-code span', 'color', 'backgroundColor').join('|'),
-          callouts: of('.callout', 'borderTopColor', 'backgroundColor', 'color').join('|'),
+          callouts: of('.callout, .callout :not(a)', 'borderTopColor', 'backgroundColor', 'color').join('|'),
           pixels,
         };
-      }, TINTED_TOKENS);
+      }, MOVED_TOKENS);
     for (const [id, mode] of combinations) {
       await choose(page, id, mode);
       await page.evaluate(() => window.siteTheme.tint.set(0));
@@ -106,14 +111,13 @@ await Promise.all([
         if (now.code !== base.code) wrong.push(`${at}: code colours moved`);
         if (now.callouts !== base.callouts) wrong.push(`${at}: callout colours moved`);
         const moved = differences(base.tokens, now.tokens);
-        const unexpected = moved.filter((name) => !TINTED_TOKENS.includes(name));
+        const unexpected = moved.filter((name) => !mayMove.includes(name));
         if (unexpected.length) wrong.push(`${at}: ${unexpected} moved`);
-        if (angle && TINTED_TOKENS.some((name) => !moved.includes(name))) wrong.push(`${at}: a tinted token stayed still`);
-        TINTED_TOKENS.forEach((name, i) => {
-          const hex = parse(tokens(id, mode)[name]);
-          const shifted = angle ? shiftHue(hex, angle) : hex;
+        if (angle && mayMove.some((name) => !moved.includes(name))) wrong.push(`${at}: a tinted token stayed still`);
+        if (angle) MOVED_TOKENS.forEach((name, i) => {
+          const shifted = predicted(id, mode, angle)[name];
           if (!inSrgb(shifted)) outside++;
-          const expected = screens.srgb(shifted).rgb.map((value) => Math.round(value * 255));
+          const expected = eightBit(shifted);
           if (!near(now.pixels[i], expected)) wrong.push(`${at}: ${name} is ${now.pixels[i]}, the gate expects ${expected}`);
         });
         checked++;
@@ -138,7 +142,7 @@ await Promise.all([
     page.on('pageerror', (error) => errors.push(error.message));
     await page.goto(`${origin}/about/`);
     await page.getByRole('button', { name: 'Display settings' }).click();
-    const slider = page.getByRole('slider', { name: 'Tint' });
+    const slider = page.getByRole('slider', { name: 'Accent tint' });
     // The skip link is on every page, and its background is the accent.
     const accent = () => page.locator('.skip-link').evaluate((el) => getComputedStyle(el).backgroundColor);
     const state = () => page.evaluate(() => ({
@@ -146,6 +150,9 @@ await Promise.all([
       said: document.querySelector('#theme-tint').getAttribute('aria-valuetext'),
       range: [...document.querySelectorAll('[data-scale]')].map((el) => el.textContent).join(),
       stored: localStorage.getItem('theme-tint'),
+      disabled: document.querySelector('#theme-tint').disabled,
+      note: document.querySelector('tint-slider .note').textContent,
+      swatch: getComputedStyle(document.querySelector('tint-slider .swatch')).backgroundColor,
       attribute: 'tint' in document.documentElement.dataset,
     }));
     const is = (now, readout, stored) => now.readout === readout && now.stored === stored && now.attribute === (readout !== 'Off');
@@ -174,7 +181,7 @@ await Promise.all([
     for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowRight');
     const moved = { ...(await state()), accent: await accent() };
     const seen = await page.evaluate(() => window.seen);
-    report(is(moved, '+40°', '40') && moved.said === '+40 degrees' && moved.accent !== before.accent, 'arrow keys move it', JSON.stringify(moved));
+    report(is(moved, '+40°', '40') && moved.said === '+40 degrees' && moved.accent !== before.accent && moved.swatch === moved.accent && before.swatch === before.accent, 'arrow keys move it, and the swatch shows the accent', JSON.stringify(moved));
     report(seen.length === 4 && new Set(seen).size === 4 && seen.at(-1) === moved.accent, 'themechange fires for each step, with the new colours ready');
 
     await page.keyboard.press('End');
@@ -188,8 +195,8 @@ await Promise.all([
     await preset('high-contrast');
     const centred = await state();
     await preset('paper');
-    report(is(held, '+10°', '180') && held.range === 'Off,,+10°' && is(centred, '+180°', '180') && centred.range === '−180°,Off,+180°' && is(await state(), '+180°', '180'),
-      'each preset holds the tint to its own range, and the choice comes back', JSON.stringify([held, centred]));
+    report(is(held, 'Off', '180') && held.disabled && held.note === 'GitHub has no accent tint.' && !centred.disabled && !centred.note && is(centred, '+180°', '180') && centred.range === '−180°,Off,+180°' && is(await state(), '+180°', '180'),
+      'GitHub disables the slider and says why, High Contrast goes full circle, and the choice comes back', JSON.stringify([held, centred]));
 
     await page.reload();
     report(is(await state(), '+180°', '180'), 'survives a reload');
@@ -198,6 +205,68 @@ await Promise.all([
     const reset = { ...(await state()), accent: await accent(), keys: await page.evaluate(() => localStorage.length) };
     report(is(reset, 'Off', null) && reset.accent === before.accent && reset.keys === 0, 'reset returns it to Off and clears storage', JSON.stringify(reset));
     report(!errors.length, 'no script errors', errors.join('; '));
+    await context.close();
+  })(),
+
+  // 3b. The parts of real pages that should wear the tint, and those that should not.
+  (async () => {
+    const { context, page } = await open({ viewport: { width: 1600, height: 900 }, reducedMotion: 'reduce' });
+    const paper = '/papers/capability-first-framework/';
+    const wearing = [
+      ['header rule', '/', 'sticky-header', 'borderBottomColor', 'accent'],
+      ['current nav link', '/papers/', '.links [aria-current]', 'textDecorationColor', 'accent'],
+      ['hovered nav link', '/', '.links a', 'textDecorationColor', 'accent', 'hover'],
+      ['nav text', '/', '.links a', 'color', 'nav-fg'],
+      ['logo', '/', '.logo', 'color', 'nav-fg'],
+      ['hovered footer link', '/', '.site-footer a', 'textDecorationColor', 'accent', 'hover'],
+      ['settings button', '/', '.trigger', 'color', 'accent'],
+      ['mode button', '/', 'mode-button button', 'color', 'accent'],
+      ['selected text', '/', 'main p', 'backgroundColor', 'accent', '::selection'],
+      ['heading', '/', 'main h1', 'color', 'heading'],
+      ['card outline', '/papers/', '.card', 'borderTopColor', 'border'],
+      ['hovered card', '/papers/', '.card', 'borderTopColor', 'accent', 'hover'],
+      ['form field', '/contact/', '.field input', 'borderTopColor', 'border-control'],
+      ['hovered form field', '/contact/', '.field input', 'borderTopColor', 'accent', 'hover'],
+      ['paper title', paper, '.sheet h1', 'color', 'title'],
+      ['paper outline', paper, '.sheet', 'borderTopColor', 'border'],
+      ['current contents link', paper, '#paper-contents [aria-current]', 'color', 'accent-text'],
+      // Never tinted.
+      ['page', '/', 'html', 'backgroundColor', 'bg'],
+      ['body text', '/', 'main p', 'color', 'fg'],
+      ['card fill', '/papers/', '.card', 'backgroundColor', 'surface'],
+      ['strong text in a paper', paper, '.prose-paper strong', 'color', 'strong'],
+    ];
+    await page.route(/opensendform/, (route) => route.abort());
+    const wrong = [];
+    let at;
+    for (const [id, mode] of [['paper', 'light'], ['paper', 'dark'], ['default', 'light'], ['monokai', 'dark']]) {
+      at = undefined;
+      for (const [name, path, selector, property, token, state] of wearing) {
+        if (name === 'mode button' && id === 'monokai') continue; // Disabled there, so it is grey.
+        if (path !== at) {
+          await page.goto(origin + path);
+          await choose(page, id, mode);
+          await page.evaluate(() => window.siteTheme.tint.set(120));
+          at = path;
+          if (path === paper) {
+            await page.evaluate(() => window.scrollTo(0, 2500));
+            await page.waitForSelector('#paper-contents [aria-current]');
+          }
+        }
+        const element = page.locator(selector).first();
+        if (state === 'hover') await element.hover();
+        else await page.mouse.move(0, 890);
+        const actual = await element.evaluate((el, [what, pseudo]) => {
+          const canvas = new OffscreenCanvas(1, 1).getContext('2d');
+          canvas.fillStyle = getComputedStyle(el, pseudo)[what];
+          canvas.fillRect(0, 0, 1, 1);
+          return [...canvas.getImageData(0, 0, 1, 1).data.slice(0, 3)];
+        }, [property, state === '::selection' ? state : null]);
+        const wanted = eightBit(predicted(id, mode, 120)[token]);
+        if (!near(actual, wanted)) wrong.push(`${id} ${mode} ${name} is ${actual}, not ${wanted}`);
+      }
+    }
+    report(!wrong.length, 'the tint reaches every part it should on real pages, and no other', wrong.join('; ') || `${wearing.length} parts in 4 looks at +120°`);
     await context.close();
   })(),
 
@@ -223,7 +292,7 @@ await Promise.all([
       await page.emulateMedia({ media: 'print' });
       await page.evaluate(() => window.siteTheme.tint.set(0));
       const plain = await computedTokens(page);
-      await page.evaluate((angle) => window.siteTheme.tint.set(angle), angles(id).find(Boolean));
+      await page.evaluate((angle) => window.siteTheme.tint.set(angle), someAngle(id));
       wrong.push(...differences(plain, await computedTokens(page)).map((name) => `${id} ${name}`));
       if (presetModes(id).length === 1 && plain.fg !== 'rgb(0, 0, 0)') wrong.push(`${id} prints text in ${plain.fg}`);
     }
@@ -235,7 +304,7 @@ await Promise.all([
 // 6. No flash on reload, looking at a patch of the accent in the corner.
 const cases = [['paper', 'light', 120], ['paper', 'dark', 180], ['default', 'light', -90], ['default', 'dark', 90], ['monokai', 'dark', -60], ['high-contrast', 'dark', 180]];
 const expected = (id, mode, angle) =>
-  screens.srgb(shiftHue(parse(tokens(id, mode).accent), angle)).rgb.map((value) => Math.round(value * 255));
+  eightBit(predicted(id, mode, angle).accent);
 const painted = (id, mode, angle, query) =>
   paintedColours(`${origin}/${query}`, { 'theme-preset': id, 'theme-mode': mode, 'theme-tint': String(angle) });
 for (let i = 0; i < cases.length; i += 3) {

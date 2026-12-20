@@ -8,9 +8,8 @@
 import { join } from 'node:path';
 import { dev } from 'astro';
 import { defineThemeSettings, presetIds } from '../src/theming/presets.ts';
-import { TINTED_TOKENS } from '../src/theming/tint.ts';
 import {
-  browser, computedTokens, differences, filesWith, finish, open, report, root, serve, settings, tintTerms, withSettings,
+  browser, computedTokens, differences, filesWith, finish, mayMove, open, report, root, serve, settings, tintTerms, withSettings,
 } from './browser.mjs';
 
 /** Text only found in each part's own code, in built files. */
@@ -47,7 +46,7 @@ async function visit(folder, colorScheme = 'light', use = async () => {}) {
 const numbers = (value) => value.match(/-?[\d.]+(?:e-?\d+)?/g).map(Number);
 const alike = (a, b) =>
   a.split('(')[0] === b.split('(')[0] && numbers(a).every((value, i) => Math.abs(value - numbers(b)[i]) < (i === 2 ? 0.05 : 0.0001));
-const unlike = (a, b) => differences(a, b).filter((name) => !TINTED_TOKENS.includes(name) || !alike(a[name], b[name]));
+const unlike = (a, b) => differences(a, b).filter((name) => !mayMove.includes(name) || !alike(a[name], b[name]));
 
 // 1. The four mixes of locks.
 const all = Object.keys(parts);
@@ -186,15 +185,15 @@ await Promise.all(Array.from({ length: 3 }, async () => {
     preset: { default: 'paper', options: presetIds, policy: 'adjustable' },
     mode: { default: 'system', options: ['light', 'dark', 'system'], policy: 'adjustable' },
   };
-  const refused = (tint) => {
+  const refused = (tint, preset = 'paper') => {
     try {
-      defineThemeSettings({ ...base, tint: { default: tint, policy: 'locked' } });
+      defineThemeSettings({ ...base, preset: { ...base.preset, default: preset }, tint: { default: tint, policy: 'locked' } });
       return false;
     } catch {
       return true;
     }
   };
-  report(refused(-10) && refused(45) && refused(190) && refused(NaN) && !refused(0) && !refused(180), 'a tint outside the preset\'s tested range stops the build');
+  report(refused(-10) && refused(45) && refused(190) && refused(NaN) && !refused(0) && !refused(180) && refused(10, 'github') && !refused(0, 'github'), 'a tint outside the preset\'s tested range stops the build');
 }
 
 await browser.close();

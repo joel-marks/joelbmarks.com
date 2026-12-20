@@ -1,7 +1,7 @@
 /**
  * Browser checks on every built page. Run `npm run build` first.
  *
- * Accessibility in Paper and Default, light and dark, and how pages hold up when text grows:
+ * Accessibility in Paper and Default, light and dark, with the tint off and at +120°, and how pages hold up when text grows:
  * a 20px browser font, and 200% zoom, both at 320px wide (WCAG 1.4.4, 1.4.10).
  */
 import { globSync } from 'node:fs';
@@ -26,7 +26,7 @@ const origin = `http://localhost:${server.port}`;
 const browser = await chromium.launch();
 
 /** `font` is the browser's default font size. `zoom` doubles pixels, as browser zoom does. */
-async function open(path, { width = 1280, height = 800, font = 16, zoom = 1, scheme = 'light', preset } = {}) {
+async function open(path, { width = 1280, height = 800, font = 16, zoom = 1, scheme = 'light', preset, tint } = {}) {
   const context = await browser.newContext({
     viewport: { width: width / zoom, height: height / zoom },
     deviceScaleFactor: zoom,
@@ -34,6 +34,7 @@ async function open(path, { width = 1280, height = 800, font = 16, zoom = 1, sch
     reducedMotion: 'reduce',
   });
   if (preset) await context.addInitScript((id) => localStorage.setItem('theme-preset', id), preset);
+  if (tint) await context.addInitScript((value) => localStorage.setItem('theme-tint', value), String(tint));
   const page = await context.newPage();
   const cdp = await context.newCDPSession(page);
   await cdp.send('Page.setFontSizes', { fontSizes: { standard: font, fixed: 13 } });
@@ -104,16 +105,17 @@ const faults = (page) =>
   });
 
 // 1. axe.
-for (const [preset, scheme] of ['paper', 'default'].flatMap((id) => [[id, 'light'], [id, 'dark']])) {
+const looks = ['paper', 'default'].flatMap((id) => ['light', 'dark'].flatMap((scheme) => [0, 120].map((tint) => [id, scheme, tint])));
+for (const [preset, scheme, tint] of looks) {
   const found = (await inBatches(paths, async (path) => {
-    const page = await open(path, { scheme, preset });
-    const applied = await page.evaluate(() => document.documentElement.dataset.theme);
+    const page = await open(path, { scheme, preset, tint });
+    const [applied, turned] = await page.evaluate(() => [document.documentElement.dataset.theme, window.siteTheme.tint.current().value]);
     const { violations } = await new AxeBuilder({ page }).analyze();
     await page.context().close();
-    if (applied !== preset) return [`${path} shows ${applied}`];
+    if (applied !== preset || turned !== tint) return [`${path} shows ${applied} at ${turned}`];
     return violations.map((v) => `${path} ${v.id} (${v.nodes.length})`);
   })).flat();
-  report(!found.length, `axe, ${preset} ${scheme}, ${paths.length} pages`, found.join('; '));
+  report(!found.length, `axe, ${preset} ${scheme}, tint ${tint || 'off'}, ${paths.length} pages`, found.join('; '));
 }
 
 // 2. Larger text.

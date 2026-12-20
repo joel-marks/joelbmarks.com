@@ -7,6 +7,7 @@ import { extname, join } from 'node:path';
 import { promisify } from 'node:util';
 import { chromium } from 'playwright';
 import sharp from 'sharp';
+import { MOVED_TOKENS } from '../src/theming/tint.ts';
 import { readTokens } from '../src/theming/tokens.ts';
 
 export const root = new URL('..', import.meta.url).pathname;
@@ -109,6 +110,9 @@ export async function paintedColours(url, stored) {
   return pixels.map((pixel) => [...pixel]);
 }
 
+/** Every token a tint may change: the ones it sets, and the two that point at a washed border. */
+export const mayMove = [...MOVED_TOKENS, 'button-border', 'panel-border'];
+
 const block = /export const themeSettings = defineThemeSettings\(\{[\s\S]*?\n\}\);\n/;
 
 /** The settings block of src/data/site.ts, with some settings locked and some defaults changed. */
@@ -164,6 +168,7 @@ export const filesWith = (folder, terms) =>
 export const tokenNames = [
   ...Object.keys(tokens('paper', 'light')),
   // From theming/index.css.
+  ...['title', 'header-rule', 'nav-fg', 'nav-marker', 'toc-marker', 'quote-rule', 'card-border-hover', 'control-icon'],
   ...['button-bg', 'button-fg', 'button-border', 'button-border-hover', 'panel-bg', 'panel-fg', 'panel-border'],
 ];
 export const computedTokens = (page) =>

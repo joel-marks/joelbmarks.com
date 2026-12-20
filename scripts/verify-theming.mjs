@@ -99,7 +99,7 @@ await Promise.all([
     const inMonokai = {
       disabled: await modes.getByLabel('Light').isDisabled(),
       shown: await modes.getByLabel('Dark').isChecked(),
-      note: await panel.getByRole('status').textContent(),
+      note: await panel.locator('[data-mode-note]').textContent(),
       background: await background(page),
       colour: await page.locator('meta[name="theme-color"]').first().getAttribute('content'),
     };
@@ -112,7 +112,7 @@ await Promise.all([
       const dimmed = {
         disabled: await modes.getByLabel('Light').isDisabled(),
         shown: await modes.getByLabel('Dark').isChecked(),
-        note: await panel.getByRole('status').textContent(),
+        note: await panel.locator('[data-mode-note]').textContent(),
         background: await background(page),
       };
       report(dimmed.disabled && dimmed.shown && dimmed.note === `${label} is dark only.` &&
