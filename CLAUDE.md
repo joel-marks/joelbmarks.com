@@ -47,13 +47,16 @@ The final repo is idiomatic, standard Astro. Carry over no Hugo structure, namin
 ### Theming
 - Self-contained module in `src/theming/`, so it can lift into the shared template later.
 - Three tiers: primitives → semantic tokens → component tokens.
-- Presets at launch: Paper (default, light and dark), GitHub (light and dark), GitHub Dimmed (GitHub Light / Dimmed), Monokai (dark only), Monokai Dimmed (dark only, from VS Code's MIT theme), High Contrast (light and dark, from `@primer/primitives`).
-- Preset and mode (light/dark/system) switch through `data-` attributes on `<html>`, are stored in localStorage, and are applied by an inline head script so the wrong theme never flashes.
-- Every setting has a default and can be locked or adjustable. Locked settings ship no UI.
+- Presets at launch: Paper (the starting preset, light and dark), Default (neutral, light and dark), GitHub (light and dark), GitHub Dimmed (dark only), Monokai (dark only), Monokai Dimmed (dark only, from VS Code's MIT theme), High Contrast (light and dark, from `@primer/primitives`).
+- Preset, mode (light/dark/system) and tint switch through `data-` attributes on `<html>`, are stored in localStorage, and are applied by an inline head script so the wrong theme never flashes.
+- Every setting has a default and can be locked or adjustable. Locked settings ship no UI or code. The mode button needs an adjustable mode; the panel needs an adjustable preset or tint.
+- Tint: an optional hue shift, 0 ("Off") by default, in CSS `oklch(from …)`. At 0 nothing is transformed. Only `TINTED_TOKENS` shift; never status colours, code colours or neutrals. Each preset's range is measured by the gate (`npm run tint:ranges`), not chosen. A tint locked at another angle is built as plain colours.
+- "Copy site config" is development only. The workflow for a new site is in `src/theming/README.md`.
 - `#b5743f` is the Paper dark accent for borders, rules and diagram lines only. It fails AA as text, so links use `accent-text` (`#cc8d58`).
-- Contrast gate: WCAG AA over every preset and mode; any failure fails the build. Code token colours are enforced in Paper only and reported elsewhere. No APCA (the `apca-w3` licence is not open source).
+- Contrast gate: WCAG AA over every preset and mode; any failure fails the build. Code token colours are enforced in Paper and Default and reported elsewhere. No APCA (the `apca-w3` licence is not open source).
 - Monokai uses Shiki's MIT theme only. Take nothing from Monokai Pro.
 - Paper light's code theme is an adjusted Gruvbox Light (MIT), vendored in `src/theming/shiki/` with its licence and list of changes.
+- Default's code themes are adjusted Min Light and Min Dark (MIT), vendored the same way.
 - Monokai Dimmed's code theme is vendored in `src/theming/shiki/` with its licence, because Shiki does not bundle it.
 
 ### Phases

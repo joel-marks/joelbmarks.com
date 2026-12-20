@@ -9,7 +9,7 @@
 3. **Mermaid: pin 12.4.1, not 13.0.0.** Version 13 came out on 16 December 2026, changes the API and moves the hand-drawn look into a separate plugin. Upgrading is a separate future task.
 4. **Contrast check: WCAG only.** The `apca-w3` package has a "Limited W3 License", which doesn't fit your open-source-only rule. WCAG maths is a few lines of our own code.
 5. **Monokai is dark only.** Shiki's `monokai` theme is MIT. The official light variants belong to Monokai Pro, which is proprietary, so we take nothing from it.
-6. **GitHub presets.** Two presets cover your three themes: "GitHub" (Light and Dark) and "GitHub Dimmed" (Light and Dimmed). Light/dark/system then works in both.
+6. **GitHub presets.** Two presets cover your three themes: "GitHub" (Light and Dark) and "GitHub Dimmed" (Light and Dimmed). Light/dark/system then works in both. *Changed in Phase 5c: GitHub Dimmed is dark only, because its light half repeated GitHub Light.*
 
 ## 1. Target repo structure
 
@@ -58,27 +58,35 @@
 - **Tiers.** Primitives are raw colours, private to each preset file. Semantic tokens: `bg`, `surface`, `fg`, `heading`, `muted`, `accent`, `accent-text`, `on-accent`, `border`, `table-border`, `focus`, plus `code-*` and `callout-*`. Component tokens, such as `--button-bg`, point only at semantic ones.
 - **Tailwind.** `--color-*: initial` removes the default palette, then `@theme inline` exposes semantic tokens only. A check fails on raw hex outside `presets/`.
 - **Presets at launch.**
-  - Paper (default): light and dark.
-  - GitHub: light and dark.
-  - GitHub Dimmed: GitHub Light in light mode, Dimmed in dark mode.
+  - Paper: light and dark. The site starts with it.
+  - Default (added in Phase 5c): light and dark. White or near-black pages, true greys and one quiet blue accent.
+  - GitHub: light and dark. Primer's `light` and `dark`.
+  - GitHub Dimmed: dark only. Primer's `dark-dimmed`.
   - Monokai: dark only.
   - Monokai Dimmed (added in Phase 4): dark only. From VS Code's `theme-monokai-dimmed`, which is MIT.
   - High Contrast: light and dark, from the `light-high-contrast` and `dark-high-contrast` themes in `@primer/primitives`. Its text and accent pairs all measure at least 7:1 on page and card backgrounds.
-- **Preset files.** One CSS file each under `[data-theme="…"]`, with values written as `light-dark(light, dark)`. Paper light is today's cream palette; Paper dark is today's dark palette plus the new `accent-text`.
+- **Preset files.** One CSS file each under `[data-theme="…"]`, with values written as `light-dark(light, dark)`, or plain values if the preset is dark only. Paper light is today's cream palette; Paper dark is today's dark palette plus the new `accent-text`.
 - **Mode.** `data-mode="light|dark"` sets `color-scheme`; no attribute means system. System mode therefore works without JavaScript.
 - **No flash.** A small inline head script applies the stored preset and mode before first paint. Stored values are checked against the allowed list.
-- **Settings.** Preset and mode each have a default value, a list of allowed options, and a policy of `locked` or `adjustable`. A locked setting renders no control. If both are locked, the site ships no panel, head script or storage, which suits Tony Reeves' site.
-- **Panel.** `<theme-settings>`: labelled radio groups, full keyboard support, and a "Reset and clear" button that deletes the stored values.
-- **Single-mode presets.** Monokai and Monokai Dimmed always render dark. The mode control is disabled with the note "Monokai is dark only" or "Monokai Dimmed is dark only", and the reader's saved mode returns when they leave the preset.
+- **Settings.** Preset, mode and tint each have a default value and a policy of `locked` or `adjustable`. Preset and mode also list their allowed options. A locked setting renders no control. If all are locked, the site ships no button, panel, head script or storage, which suits Tony Reeves' site.
+- **Controls.** The mode button shows only if the mode is adjustable. The panel shows only if the preset or the tint is, never for the mode alone. `vite-plugin.ts` bundles only the scripts of the controls in use.
+- **Tint (added in Phase 5c).** A hue shift in degrees, 0 being "Off", made in CSS with `oklch(from …)` and one property, `--tint`. At 0 no rule applies.
+  - One list, `TINTED_TOKENS`, says what shifts: `accent`, `accent-text` and `focus`. Links and the wash behind paper quotes follow from those. Status colours, code colours and neutrals never shift.
+  - The contrast gate tests every preset and mode in 10° steps, as sRGB and wide-gamut screens show them, and records each safe range as `tint` in `presets.ts`. The slider stops at that range.
+  - Locked at 0 it ships nothing. Locked at another angle, the build writes the shifted colours as plain values.
+- **New sites.** Choose a look in dev, press "Copy site config" (development only), paste it into `src/data/site.ts`, set the policies and build. See `src/theming/README.md`.
+- **Panel.** `<theme-settings>`: labelled radio groups and the tint slider, full keyboard support, and a "Reset and clear" button that deletes the stored values.
+- **Single-mode presets.** GitHub Dimmed, Monokai and Monokai Dimmed always render dark. The mode control is disabled with a note such as "GitHub Dimmed is dark only", and the reader's saved mode returns when they leave the preset.
 - **Code colours.** Shiki supports any number of themes through CSS variables. Set `defaultColor: false` and let each preset select its own pair. Pairs (light / dark):
   - Paper: `gruvbox-light-paper` / `catppuccin-macchiato`. The first is Gruvbox Light Medium (MIT) with ten colours darkened to reach 4.5:1, vendored in `src/theming/shiki/`.
+  - Default: `min-light-default` / `min-dark-default`. Shiki's Min Light and Min Dark (MIT) with five colours each adjusted to reach 4.5:1, vendored in `src/theming/shiki/`.
   - GitHub: `github-light` / `github-dark`
-  - GitHub Dimmed: `github-light` / `github-dark-dimmed`
+  - GitHub Dimmed: `github-dark-dimmed`
   - Monokai: `monokai`
   - Monokai Dimmed: `monokai-dimmed`. Shiki does not bundle it, so the theme file is vendored in `src/theming/shiki/`.
   - High Contrast: `github-light-high-contrast` / `github-dark-high-contrast`
-- **Diagrams.** Colours are resolved from semantic tokens through a hidden element, because `light-dark()` values can't be read directly. Diagrams redraw on preset, mode or system change.
-- **Contrast gate.** Every preset and mode: text pairs need 4.5:1; focus rings, icons and control borders need 3:1. Any failure stops the build. Table borders need 2:1, our own rule, so the grid can be seen. Syntax colours must reach 4.5:1 in Paper, light and dark. In the other presets they are reported but don't fail it, because several published themes have low-contrast comments.
+- **Diagrams.** Colours are resolved from semantic tokens through a hidden element, because `light-dark()` values can't be read directly. Diagrams redraw on preset, mode, tint or system change.
+- **Contrast gate.** Every preset and mode: text pairs need 4.5:1; focus rings, icons and control borders need 3:1. Any failure stops the build. Table borders need 2:1, our own rule, so the grid can be seen. Syntax colours must reach 4.5:1 in Paper and Default, light and dark. In the other presets they are reported but don't fail it, because several published themes have low-contrast comments.
 - **Known fixes for the gate.** Light callout titles for tip (3.08) and warning (2.98), GitHub Dimmed's link blue (4.33), and Monokai's grey (3.03) each need a small adjustment.
 
 ## 5. Build pipeline
@@ -137,6 +145,7 @@ Each phase ends with a PR comment and stops for your review.
   - The contents button belongs to the paper's sheet, not the header.
   - Sizes are in rem or em. `px` is only for 1px and 2px lines, focus rings and shadows. `npm run lint:css` enforces this in the build; `node scripts/check-sizes.mjs --list` lists what remains.
   - On screens under 30rem, tables stack into labelled rows.
+- **Phase 5c, presets and tint (Opus 5.5).** GitHub presets checked against Primer, GitHub Dimmed made dark only, the Default preset, the tint slider, and "Copy site config". Details are in section 4.
 - **Phase 6, diagrams, PDFs, OG image and workflow (Opus 5.5).** Draft the text alternatives for both diagrams for Joel's approval.
   - Accept when: both diagrams redraw in every preset; Joel has approved both text alternatives; Mermaid loads only on the paper; the PDF contains both diagrams; breaking one diagram fails the build; PR builds pass without deploying.
 - **Phase 7, final checks and cutover (Opus 5.5).**
