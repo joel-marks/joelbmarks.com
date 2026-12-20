@@ -8,7 +8,7 @@
  */
 import type { PresetId, SiteThemeSettings } from './presets';
 import { presetTokens } from './preset-tokens';
-import { presets, presetWash } from './presets';
+import { presets, presetTintChroma } from './presets';
 import headScript from './head-script.js?raw';
 import { holdTint, lockedTintCss, TINT_LIMIT, TINT_STEP, tintCss, usableRange } from './tint';
 import tintScript from './tint-head.js?raw';
@@ -57,8 +57,8 @@ const tintConfig = {
 const tintRules = reachable
   .map((id) =>
     tint.policy === 'adjustable'
-      ? tintCss(id, presetTokens(id), presetWash(id))
-      : lockedTintCss(id, presetTokens(id), presetWash(id), holdTint(tint.default, presets[id].tint)),
+      ? tintCss(id, presetTokens(id), presetTintChroma(id))
+      : lockedTintCss(id, presetTokens(id), presetTintChroma(id), holdTint(tint.default, presets[id].tint)),
   )
   .join('');
 ---

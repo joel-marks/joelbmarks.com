@@ -4,7 +4,7 @@
  * At 0 it is off, `<html>` has no `data-tint`, and no rule here applies, so the
  * preset shows its own values untouched. Otherwise `--tint` holds the degrees.
  *
- * The three lists below are the whole of it. Page and surface backgrounds, body
+ * The two lists below are the whole of it. Page and surface backgrounds, body
  * text, status colours and code colours must never be in them.
  */
 import { fromOklch, parse, toOklch } from './colour.ts';
@@ -17,40 +17,39 @@ import type { ResolvedMode } from './types.ts';
  */
 export const TINTED_TOKENS = ['accent', 'accent-text', 'focus'] as const;
 
-/** 2. Component tokens, neutral when the tint is off, that take the turned accent. */
-export const ACCENTED_TOKENS = {
-  'header-rule': 'accent',
-  'nav-marker': 'accent',
-  'toc-marker': 'accent-text',
-  'quote-rule': 'accent',
-  'card-border-hover': 'accent',
-  'control-icon': 'accent',
-  'button-border-hover': 'accent',
-} as const satisfies Record<string, (typeof TINTED_TOKENS)[number]>;
+/**
+ * 2. Tokens that are neutral when the tint is off, and the preset's colour each
+ * one has then. Under a tint each keeps that colour's lightness, so nothing
+ * jumps, and takes the turned accent's hue with a little chroma.
+ */
+export const NEUTRAL_TOKENS = {
+  heading: 'heading',
+  title: 'fg',
+  'nav-fg': 'heading',
+  border: 'border',
+  'border-control': 'border-control',
+  'header-rule': 'border',
+  'nav-marker': 'heading',
+  'toc-marker': 'heading',
+  'quote-rule': 'fg',
+  'card-border-hover': 'border-control',
+  'control-icon': 'heading',
+  'button-border-hover': 'strong',
+} as const;
 
 /**
- * How much of the turned accent goes into each kind of neutral, in percent.
- * A preset can set its own with `wash` in presets.ts.
+ * The most chroma a neutral takes from the accent, in OKLCH: `--tint-chroma`.
+ * A preset can set its own with `tintChroma` in presets.ts. Screens cannot show
+ * much chroma near black and white, and clipping it moves the lightness. More
+ * chroma also costs contrast: above 0.03, control borders shorten Paper's range.
  */
-export const WASH = {
-  'wash-heading': 35,
-  'wash-nav': 25,
-  'wash-border': 25,
-  'wash-control': 20,
-};
-export type Wash = typeof WASH;
+export const TINT_CHROMA = 0.03;
 
-/** 3. Neutral tokens that are washed: the preset's colour each starts from, and how much it takes. */
-export const WASHED_TOKENS = {
-  heading: { from: 'heading', wash: 'wash-heading' },
-  title: { from: 'fg', wash: 'wash-heading' },
-  'nav-fg': { from: 'heading', wash: 'wash-nav' },
-  border: { from: 'border', wash: 'wash-border' },
-  'border-control': { from: 'border-control', wash: 'wash-control' },
-} as const satisfies Record<string, { from: string; wash: keyof Wash }>;
+/** How far a neutral's lightness may move under a tint, in OKLCH L. The gate enforces it. */
+export const LIGHTNESS_TOLERANCE = 0.03;
 
 /** Every token the tint moves by itself. Tokens that point at these follow. */
-export const MOVED_TOKENS = [...TINTED_TOKENS, ...Object.keys(ACCENTED_TOKENS), ...Object.keys(WASHED_TOKENS)];
+export const MOVED_TOKENS = [...TINTED_TOKENS, ...Object.keys(NEUTRAL_TOKENS)];
 
 /** Degrees. The contrast gate tests every step, so only these are allowed. */
 export const TINT_STEP = 10;
@@ -72,35 +71,23 @@ export const holdTint = (degrees: number, range: TintRange) => {
 
 const turn = (colour: Oklch, degrees: number): Oklch => ({ ...colour, h: (colour.h + degrees + 360) % 360 });
 
-/**
- * The accent's hue, with lightness and chroma between the two. Keeping the
- * neutral's own hue would pull the mix through unrelated colours: cream and blue make green.
- */
-const washOver = (neutral: Oklch, accent: Oklch, percent: number): Oklch => {
-  const between = (a: number, b: number) => a + ((b - a) * percent) / 100;
-  return { l: between(neutral.l, accent.l), c: between(neutral.c, accent.c), h: accent.h };
-};
-
 type Hexes = Record<string, string>;
 
 /** Every token the tint moves, in one mode, at an angle other than 0. */
-function tintedColours(hexes: Hexes, degrees: number, wash: Wash): Record<string, Oklch> {
+function tintedColours(hexes: Hexes, degrees: number, chroma: number): Record<string, Oklch> {
   const read = (name: string) => toOklch(parse(hexes[name]!));
-  const turned = Object.fromEntries(TINTED_TOKENS.map((name) => [name, turn(read(name), degrees)]));
+  const { c, h } = turn(read('accent'), degrees);
   return {
-    ...turned,
-    ...Object.fromEntries(Object.entries(ACCENTED_TOKENS).map(([name, source]) => [name, turned[source]!])),
-    ...Object.fromEntries(
-      Object.entries(WASHED_TOKENS).map(([name, { from, wash: kind }]) => [name, washOver(read(from), turned['accent']!, wash[kind])]),
-    ),
+    ...Object.fromEntries(TINTED_TOKENS.map((name) => [name, turn(read(name), degrees)])),
+    ...Object.fromEntries(Object.entries(NEUTRAL_TOKENS).map(([name, from]) => [name, { l: read(from).l, c: Math.min(c, chroma), h }])),
   };
 }
 
-/** All of a mode's colours with the tint applied, for the contrast gate. At 0 nothing is converted. */
-export function tintedPalette(hexes: Hexes, degrees: number, wash: Wash): Record<string, Colour> {
+/** All of a mode's colours with the tint applied, for the gates. At 0 nothing is converted. */
+export function tintedPalette(hexes: Hexes, degrees: number, chroma: number): Record<string, Colour> {
   const own = Object.fromEntries(Object.entries(hexes).map(([name, hex]) => [name, parse(hex)]));
-  if (!degrees) return { ...own, ...Object.fromEntries(Object.entries(WASHED_TOKENS).map(([name, { from }]) => [name, own[from]!])) };
-  const moved = Object.entries(tintedColours(hexes, degrees, wash)).map(([name, colour]) => [name, fromOklch(colour)]);
+  if (!degrees) return { ...own, ...Object.fromEntries(Object.entries(NEUTRAL_TOKENS).map(([name, from]) => [name, own[from]!])) };
+  const moved = Object.entries(tintedColours(hexes, degrees, chroma)).map(([name, colour]) => [name, fromOklch(colour)]);
   return { ...own, ...Object.fromEntries(moved) };
 }
 
@@ -123,35 +110,34 @@ const selection = (scope: string) => `${scope} ::selection{background:var(--acce
 /**
  * The rules that tint one preset in the browser. They restate each colour from
  * the preset's own value, because a custom property cannot be made from itself.
- * `none` leaves a neutral without a hue, so the mix takes the accent's.
+ * The accent's hue and chroma are written as numbers, because relative colour
+ * syntax reads channels from one colour only, and that is the neutral.
  * Screen only: print always uses the preset's own colours.
  */
-export function tintCss(preset: string, tokens: Tokens, wash: Wash, target = '[data-tint]'): string {
+export function tintCss(preset: string, tokens: Tokens, chroma: number, target = '[data-tint]'): string {
   const scope = `:root[data-theme='${preset}']${target}`;
+  const neutral = (hexes: Hexes, from: string) => {
+    const { c, h } = toOklch(parse(hexes['accent']!));
+    return `oklch(from ${hexes[from]} l min(${c.toFixed(4)},var(--tint-chroma)) calc(${h.toFixed(2)} + var(--tint)))`;
+  };
   const rules = declare({
-    ...Object.fromEntries(Object.entries(wash).map(([name, percent]) => [name, `${percent}%`])),
+    'tint-chroma': String(chroma),
     ...Object.fromEntries(
       TINTED_TOKENS.map((name) => [name, perMode(tokens, (hexes) => `oklch(from ${hexes[name]} l c calc(h + var(--tint)))`)]),
     ),
-    ...Object.fromEntries(Object.entries(ACCENTED_TOKENS).map(([name, source]) => [name, `var(--${source})`])),
-    ...Object.fromEntries(
-      Object.entries(WASHED_TOKENS).map(([name, { from, wash: kind }]) => [
-        name,
-        perMode(tokens, (hexes) => `color-mix(in oklch,oklch(from ${hexes[from]} l c none),var(--accent) var(--${kind}))`),
-      ]),
-    ),
+    ...Object.fromEntries(Object.entries(NEUTRAL_TOKENS).map(([name, from]) => [name, perMode(tokens, (hexes) => neutral(hexes, from))])),
   });
   return `@media screen{@supports (color:oklch(from red l c h)){${scope}{${rules}}${selection(scope)}}}`;
 }
 
 /** The same colours worked out now, for a locked tint. Plain values: nothing is left to do in the browser. */
-export function lockedTintCss(preset: string, tokens: Tokens, wash: Wash, degrees: number): string {
+export function lockedTintCss(preset: string, tokens: Tokens, chroma: number, degrees: number): string {
   if (!degrees) return '';
   const rules = Object.fromEntries(
     MOVED_TOKENS.map((name) => [
       name,
       perMode(tokens, (hexes) => {
-        const { l, c, h } = tintedColours(hexes, degrees, wash)[name]!;
+        const { l, c, h } = tintedColours(hexes, degrees, chroma)[name]!;
         return `oklch(${l.toFixed(6)} ${c.toFixed(6)} ${h.toFixed(4)})`;
       }),
     ]),

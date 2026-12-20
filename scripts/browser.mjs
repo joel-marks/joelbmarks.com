@@ -111,7 +111,7 @@ export async function paintedColours(url, stored) {
   return pixels.map((pixel) => [...pixel]);
 }
 
-/** Every token a tint may change: the ones it sets, and the two that point at a washed border. */
+/** Every token a tint may change: the ones it sets, and the two that point at a control border. */
 export const mayMove = [...MOVED_TOKENS, 'button-border', 'panel-border'];
 
 const block = /export const themeSettings = defineThemeSettings\(\{[\s\S]*?\n\}\);\n/;

@@ -72,6 +72,7 @@
 - **Controls.** The mode button shows only if the mode is adjustable. The panel shows only if the preset or the tint is, never for the mode alone. `vite-plugin.ts` bundles only the scripts of the controls in use.
 - **Tint (added in Phase 5c).** A hue shift in degrees, 0 being "Off", made in CSS with `oklch(from …)` and one property, `--tint`. At 0 no rule applies.
   - Three lists in `tint.ts` say what moves (extended in Phase 5d). `TINTED_TOKENS` turn: `accent`, `accent-text` and `focus`. `ACCENTED_TOKENS` are neutral when off and take the turned accent: header rule, nav and contents markers, quote rule, hovered borders, control icons. `WASHED_TOKENS` are mixed with it in OKLCH, taking its hue: headings 35%, nav text 25%, borders 25%, control borders 20%.
+  - Changed in Sprint 8, after launch: the last two lists are now one, `NEUTRAL_TOKENS`. Each token keeps its Off lightness and takes the turned accent's hue, with chroma capped at 0.03, so nothing jumps in brightness. The percentages are gone.
   - Never moved: page and surface backgrounds, body text, status, callout and code colours. Emphasised text that is not a heading uses the `strong` token, so it stays still.
   - A preset with under 60° of range in all has its slider disabled, with the note "Accent tint isn't available for GitHub." (or the preset's name): GitHub, GitHub Dimmed and Monokai Dimmed.
   - The contrast gate tests every preset and mode in 10° steps, as sRGB and wide-gamut screens show them, and records each safe range as `tint` in `presets.ts`. The slider stops at that range.

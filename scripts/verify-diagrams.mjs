@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import { AxeBuilder } from '@axe-core/playwright';
 import { NODE_FILL, QUADRANT_FILLS } from '../src/lib/diagram-colours.ts';
 import { flatten, screens } from '../src/theming/colour.ts';
-import { presetIds, presetModes, presets, presetWash } from '../src/theming/presets.ts';
+import { presetIds, presetModes, presets, presetTintChroma } from '../src/theming/presets.ts';
 import { formatTint } from '../src/theming/tint-format.ts';
 import { tintedPalette, usableRange } from '../src/theming/tint.ts';
 import { browser, finish, near, open, report, root, serve, tokens } from './browser.mjs';
@@ -44,7 +44,7 @@ const painted = (page) =>
 
 /** The same colours, worked out from the preset's tokens. */
 function expected(id, mode, tint) {
-  const colours = tintedPalette(tokens(id, mode), tint, presetWash(id));
+  const colours = tintedPalette(tokens(id, mode), tint, presetTintChroma(id));
   const eightBit = (colour) => screens.srgb(colour).rgb.map((value) => Math.round(value * 255));
   // CSS mixes a tinted accent as it is, even outside sRGB, and only the result is clipped.
   const fill = (percent) => eightBit(flatten({ ...colours.accent, alpha: percent / 100 }, colours.surface));
