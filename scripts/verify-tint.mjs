@@ -195,7 +195,7 @@ await Promise.all([
     await preset('high-contrast');
     const centred = await state();
     await preset('paper');
-    report(is(held, 'Off', '180') && held.disabled && held.note === "Tint isn't available for GitHub." && !centred.disabled && !centred.note && is(centred, '+180°', '180') && centred.range === '−180°,Off,+180°' && is(await state(), '+180°', '180'),
+    report(is(held, 'Off', '180') && held.disabled && held.note === "Accent tint isn't available for GitHub." && !centred.disabled && !centred.note && is(centred, '+180°', '180') && centred.range === '−180°,Off,+180°' && is(await state(), '+180°', '180'),
       'GitHub disables the slider and says why, High Contrast goes full circle, and the choice comes back', JSON.stringify([held, centred]));
 
     await page.reload();

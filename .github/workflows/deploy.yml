@@ -21,8 +21,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          # `persist-credentials: false` would fail while _legacy/ holds its leftover submodule link.
-          submodules: false
+          # No step after this one needs the repository token.
+          persist-credentials: false
 
       - uses: actions/setup-node@v7
         with:

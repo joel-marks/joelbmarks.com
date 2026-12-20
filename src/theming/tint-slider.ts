@@ -16,7 +16,7 @@ class TintSlider extends HTMLElement {
       const { value, from, to } = tint.current();
       // A preset with too short a range has no tint, and says so.
       input.disabled = from === to;
-      note.textContent = input.disabled ? `Tint isn't available for ${theme.current().presetLabel}.` : '';
+      note.textContent = input.disabled ? `Accent tint isn't available for ${theme.current().presetLabel}.` : '';
       input.min = String(from);
       input.max = String(to);
       input.value = String(value);
