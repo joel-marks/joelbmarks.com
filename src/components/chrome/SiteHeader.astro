@@ -11,11 +11,18 @@ import SocialIcon from './SocialIcon.astro';
 import StickyHeader from './StickyHeader.astro';
 
 const current = (href: string) => (href === Astro.url.pathname ? 'page' : undefined);
+/** The home page's h1 is the name, so the logo keeps its space there but does not show. */
+const isHome = Astro.url.pathname === '/';
 ---
 
 <StickyHeader>
   <header class="bar">
-    <a class="logo" href="/">{SITE_NAME}</a>
+    <a
+      class:list={['logo', { concealed: isHome }]}
+      href="/"
+      aria-hidden={isHome ? 'true' : undefined}
+      tabindex={isHome ? -1 : undefined}
+    >{SITE_NAME}</a>
 
     <nav class="links" aria-label="Main">
       <ul>
@@ -72,6 +79,10 @@ const current = (href: string) => (href === Astro.url.pathname ? 'page' : undefi
     /* Gives way on the narrowest screens, so the header stays on one row. */
     font: 300 clamp(1.125rem, 0.45rem + 4vw, 1.425rem) / 1.6 var(--font-logo);
     white-space: nowrap;
+  }
+
+  .logo.concealed {
+    visibility: hidden;
   }
 
   .links,

@@ -9,6 +9,7 @@ export function person(site: URL) {
     '@context': context,
     '@type': 'Person',
     name: SITE_NAME,
+    alternateName: 'Joel Marks',
     url: site.href,
     sameAs: socialLinks.map(({ href }) => href),
   };
