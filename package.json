@@ -21,6 +21,7 @@
     "verify:config": "node scripts/verify-config.mjs",
     "verify:components": "node scripts/verify-components.mjs",
     "verify:pages": "node scripts/verify-pages.mjs",
+    "verify:logo-reveal": "node scripts/verify-logo-reveal.mjs",
     "verify:diagrams": "node scripts/verify-diagrams.mjs"
   },
   "dependencies": {

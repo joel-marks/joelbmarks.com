@@ -1,0 +1,86 @@
+---
+/**
+ * Fades the logo in once a heading has scrolled away under a sticky header.
+ *
+ * Self-contained, so it can move to another site: docs/patterns/home-logo-reveal.md.
+ * The logo needs `data-logo-reveal`, `aria-hidden="true"` and `tabindex="-1"`
+ * in the HTML, so without JavaScript it stays hidden.
+ */
+interface Props {
+  /** Selector for the heading to watch. */
+  trigger: string;
+  /** Selector for the logo link. */
+  logo: string;
+  /** How far to scroll after the heading is out of view, in CSS pixels. */
+  distance?: number;
+}
+
+const { trigger, logo, distance = 48 } = Astro.props;
+---
+
+<home-logo-reveal hidden data-trigger={trigger} data-logo={logo} data-distance={distance}></home-logo-reveal>
+
+<style is:global>
+  [data-logo-reveal][aria-hidden='true'] {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-logo-reveal] {
+      transition: opacity 0.2s ease-out;
+    }
+
+    /* Stays visible until the fade out has finished. */
+    [data-logo-reveal][aria-hidden='true'] {
+      transition:
+        opacity 0.2s ease-out,
+        visibility 0s 0.2s;
+    }
+  }
+</style>
+
+<script>
+  class HomeLogoReveal extends HTMLElement {
+    #resize?: ResizeObserver;
+    #scroll?: IntersectionObserver;
+
+    connectedCallback() {
+      const heading = document.querySelector(this.dataset.trigger!);
+      const logo = document.querySelector<HTMLElement>(this.dataset.logo!);
+      let header: HTMLElement | null = logo;
+      while (header && !['sticky', 'fixed'].includes(getComputedStyle(header).position)) header = header.parentElement;
+      if (!heading || !logo || !header) return;
+
+      const show = (shown: boolean) => {
+        if (shown) {
+          logo.removeAttribute('aria-hidden');
+          logo.removeAttribute('tabindex');
+        } else {
+          logo.setAttribute('aria-hidden', 'true');
+          logo.tabIndex = -1;
+        }
+      };
+
+      // The heading is out of view at the header's lower edge, not the window's, so the
+      // line it must pass is the header's height less the distance. A new height moves it.
+      this.#resize = new ResizeObserver(() => {
+        const line = header.offsetHeight - Number(this.dataset.distance);
+        this.#scroll?.disconnect();
+        this.#scroll = new IntersectionObserver((entries) => show(!entries.at(-1)!.isIntersecting), {
+          // The large lower margin counts a heading below the window as not yet passed.
+          rootMargin: `${-line}px 0px 100000px 0px`,
+        });
+        this.#scroll.observe(heading);
+      });
+      this.#resize.observe(header);
+    }
+
+    disconnectedCallback() {
+      this.#resize?.disconnect();
+      this.#scroll?.disconnect();
+    }
+  }
+
+  if (!customElements.get('home-logo-reveal')) customElements.define('home-logo-reveal', HomeLogoReveal);
+</script>
