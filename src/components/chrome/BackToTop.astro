@@ -69,7 +69,10 @@ import CaretDoubleUp from 'phosphor-astro/CaretDoubleUp.astro';
       button.addEventListener('click', () => {
         window.scrollTo({ top: 0 });
         // The button is about to go, so move focus to the top of the page.
-        document.querySelector<HTMLElement>('header a')?.focus({ preventScroll: true });
+        // The home page hides its logo, which cannot take focus.
+        [...document.querySelectorAll<HTMLElement>('header a, header button')]
+          .find((el) => el.checkVisibility({ visibilityProperty: true }))
+          ?.focus({ preventScroll: true });
       });
       update();
     }
