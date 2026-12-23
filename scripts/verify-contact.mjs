@@ -18,6 +18,8 @@ const phone = { width: 390, height: 844 };
 const desktop = { width: 1280, height: 800 };
 const SERVICE = 'app.opensendform.com';
 const TURNSTILE = 'challenges.cloudflare.com';
+/** Turnstile also loads from subdomains of its own host. */
+const expected = (host) => host === SERVICE || host === TURNSTILE || host.endsWith(`.${TURNSTILE}`);
 
 /**
  * A page, and every other host it has asked for. `live` shows the build at its public
@@ -52,7 +54,7 @@ const jobs = [
     await enter(page);
     await page.waitForSelector('form[data-osf-init]', { state: 'attached', timeout: 15_000 }).catch(() => {});
     await page.waitForTimeout(3000);
-    report(hosts.has(SERVICE) && hosts.has(TURNSTILE) && hosts.size === 2, `${name}: a field with focus loads the form service and Turnstile`, [...hosts].join(', '));
+    report(hosts.has(SERVICE) && hosts.has(TURNSTILE) && [...hosts].every(expected), `${name}: a field with focus loads the form service and Turnstile`, [...hosts].join(', '));
     await page.keyboard.type('Ada');
     report((await page.locator('#field-name').inputValue()) === 'Ada', `${name}: the cursor stays in the field`);
     await context.close();

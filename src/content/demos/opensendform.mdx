@@ -1,0 +1,55 @@
+---
+title: openSendForm
+description: A free, open-source form-to-email service that runs on ordinary shared hosting. Built with AI, under my direction.
+summary: A free, open-source form-to-email service for ordinary shared hosting. Install it once and use it for the forms on any number of websites.
+published: 2026-12-23
+image: ../../assets/demos/opensendform.png
+imageAlt: The openSendForm website's landing page
+---
+import Button from '../../components/content/Button.astro';
+
+I look after several small websites for clients. They ran on WordPress with Divi, and their contact forms used Google reCAPTCHA. The forms broke often, and they broke silently.
+
+I wanted something open source that didn't track visitors, didn't rely on third-party services, didn't cost my clients anything, and that I could run myself. I couldn't find it, so I made it.
+
+The gap is wider than WordPress. A static site is a set of ready-made pages with no program running behind them, so nothing is there to receive a form and send the email. The usual fix is a third-party form service: another account, often another subscription, and visitors' messages passing through another company. Yet many people who build small sites already pay for shared hosting, the cheap, ordinary kind with a control panel, PHP and email. That hosting can do the job.
+
+openSendForm is a free, open-source form-to-email service built for that hosting. Install it once, then use it for the forms on any number of sites. Each site gets a short block of HTML and one line of script. Messages arrive by email. The contact form on this site runs on it.
+
+<Button href="https://opensendform.com" newTab>Visit opensendform.com</Button>
+
+## Built around a constraint
+
+The starting point was the hosting. No root access, no Docker, no Node.js, no command line. Upload a zip, open the installer in a browser, follow the steps. Most of the design follows from that.
+
+It is written in PHP with SQLite. Spam protection uses a hidden trap field, signed tokens and rate limits, with Cloudflare Turnstile as an option. Admin sign-in uses two-factor authentication with recovery codes. Failed deliveries are retried automatically, and the owner is alerted if they keep failing. It needs PHP 8.1 or newer and its own domain or subdomain. Forms can't accept file uploads.
+
+## Decisions
+
+AI wrote the code. What I decided, rejected and tested is the part worth describing.
+
+**A healthy system stays silent.** An early monitoring design sent hourly test emails to the people who receive form messages. Who wants an email every hour saying everything is fine? The replacement tests the whole pipeline every hour, but sends its test message only to the service's own mailbox. If a real person gets a monitoring email, something needs attention.
+
+**Writing the manual found the bugs.** The installation guide was written by installing the release and breaking it on purpose. That showed a mistyped anti-spam key silently switched the protection off. The fix shipped the same day the guide went live.
+
+**Some features don't exist on purpose.** There is no "send me a copy" option, because it could be used to send unwanted email to strangers. There are no automatic upgrades. The app says when a new version is out, checks the release's signature before installing it, and puts the old version back if the upgrade fails. The owner decides when.
+
+## How it was made
+
+The work was split three ways. I held the idea, the product decisions, the visual direction, the testing and the approval of every merge. Claude, in chat, acted as architect and project manager: it wrote specifications and rulings, and reviewed the results. Claude Code wrote the code, tests and documentation from those specifications.
+
+The two AI roles never shared a session. They worked through written state files in the public repository, and through reports I passed between them. Those files are still there, so anyone can read how the project developed, decision by decision.
+
+It has a large automated test suite. It isn't finished, and more guides are planned.
+
+## Why it's open
+
+Code should be free and open. Openness makes for better code, because more people can read it, question it and improve it. openSendForm is released under the MIT licence for that reason. The source, the full history and the list of open questions are all public.
+
+## Try it
+
+- [opensendform.com](https://opensendform.com)
+- [Installation guide](https://opensendform.com/guides/install/)
+- [Source code on GitHub](https://github.com/joel-marks/openSendForm)
+
+Questions and problems are welcome as issues on GitHub. The [SVG Landscape generator](/demos/svg-landscape/) was made with the same split between planning and building.

@@ -36,12 +36,15 @@ const papers = defineCollection({
 
 const demos = defineCollection({
   loader: glob({ pattern: '*.mdx', base: './src/content/demos' }),
-  schema: z.object({
+  schema: ({ image }) => z.object({
     title: z.string(),
     description,
     summary: z.string().optional(),
     published: z.coerce.date(),
     updated: z.coerce.date().optional(),
+    /** Shown at the top of the demo's page. */
+    image: image().optional(),
+    imageAlt: z.string().optional(),
   }),
 });
 
