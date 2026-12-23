@@ -27,7 +27,8 @@ const { name, tagline } = Astro.props;
 <style>
   .profile {
     display: grid;
-    grid-template-columns: 7rem 1fr;
+    /* Gives way on the narrowest screens, so the tagline fits. */
+    grid-template-columns: min(7rem, 32%) minmax(0, 1fr);
     gap: 1.25rem;
     align-items: center;
     margin-block: 1.5rem 2rem;

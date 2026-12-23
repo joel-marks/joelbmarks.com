@@ -12,7 +12,7 @@ export const navLinks: NavLink[] = [
   { label: 'About', href: '/about/' },
   { label: 'Papers', href: '/papers/' },
   { label: 'AI Use Demos', href: '/demos/' },
-  { label: 'Contact', href: '/contact/' },
+  { label: 'Contact', href: '/#contact' },
 ];
 
 /** Linked from the footer only. */
@@ -27,7 +27,7 @@ export const socialLinks = [
 export const contactForm = {
   key: 'osf_d7b2510289b0db9d3e986600e3964451',
   serviceUrl: 'https://app.opensendform.com',
-  scriptVersion: '0.2.1',
+  scriptVersion: '0.5.4',
 };
 
 /** The site's look. To change it, see src/theming/README.md. */

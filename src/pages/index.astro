@@ -1,6 +1,7 @@
 ---
 import { getEntry, render } from 'astro:content';
 import portrait from '../assets/joel-marks.png';
+import ContactForm from '../components/form/ContactForm.astro';
 import ProfileHeader from '../components/content/ProfileHeader.astro';
 import JsonLd from '../components/seo/JsonLd.astro';
 import PageLayout from '../layouts/PageLayout.astro';
@@ -16,4 +17,20 @@ const { title, heading, tagline, description, noindex } = entry.data;
   <JsonLd slot="head" data={person(Astro.site!, portrait.src)} />
   <ProfileHeader slot="intro" name={heading ?? title} tagline={tagline} />
   <Content />
+  <section slot="after" id="contact" aria-labelledby="contact-heading">
+    <h2 id="contact-heading">Contact</h2>
+    <ContactForm />
+  </section>
 </PageLayout>
+
+<style>
+  section {
+    margin-block: 3rem 1rem;
+  }
+
+  h2 {
+    margin-bottom: 1.25rem;
+    font-size: var(--text-h2);
+    font-weight: 200;
+  }
+</style>

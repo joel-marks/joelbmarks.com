@@ -18,7 +18,7 @@ The final repo is idiomatic, standard Astro. Carry over no Hugo structure, namin
 - **Licensing:** free and open-source only.
 - **JavaScript:** no framework. Interactivity is small vanilla custom elements that respect `prefers-reduced-motion`.
 - **Styling:** Tailwind v4, CSS-first config, default palette removed. Only semantic tokens are exposed as CSS variables. No raw hex in components.
-- **Third parties:** no runtime requests except OpenSendForm (which loads Cloudflare Turnstile) on the contact page. No CDNs.
+- **Third parties:** no runtime requests except OpenSendForm (which loads Cloudflare Turnstile) in the contact form on the home page, whose script loads only when someone enters a field. No CDNs.
 - **Fonts:** self-hosted via Astro's fonts API. Raleway (logo), Inter (UI and headings), Source Serif 4 (body), on papers too.
 - **Content:** content collections with Zod schemas; MDX where components are needed; GFM on.
 - **Markdown:** Astro's default Sätteri processor, which does not run remark or rehype plugins. Heading anchors are a small local Sätteri plugin.
@@ -28,7 +28,7 @@ The final repo is idiomatic, standard Astro. Carry over no Hugo structure, namin
 - **Out of scope:** maths, search, taxonomies.
 
 ### Decisions
-1. **URLs.** Astro defaults. Pages: `/about/`, `/papers/`, `/papers/<slug>/`, `/demos/`, `/demos/<slug>/`, `/contact/`, `/privacy/`. No pagination stubs. `@astrojs/sitemap` at its default path, with `robots.txt` pointing to it. Joel resubmits to Search Console.
+1. **URLs.** Astro defaults. Pages: `/about/`, `/papers/`, `/papers/<slug>/`, `/demos/`, `/demos/<slug>/`, `/privacy/`. `/contact/` only redirects to `/#contact`; it is `noindex` and not in the sitemap. No pagination stubs. `@astrojs/sitemap` at its default path, with `robots.txt` pointing to it. Joel resubmits to Search Console.
 2. **RSS.** One feed at `/rss.xml` (papers and demos only) via `@astrojs/rss`.
 3. **Internal pages.** Drop `/markdown/` and `/theme/`. `/styleguide/` exists in dev only and renders every component and preset.
 4. **Nav and footer.** Footer: nav links, Contact, Privacy, LinkedIn, GitHub (github.com/joel-marks), © {current year}, "Built with Astro". The nav also gets LinkedIn and GitHub icon links.
@@ -41,7 +41,7 @@ The final repo is idiomatic, standard Astro. Carry over no Hugo structure, namin
 11. **Publishing.** Future-dated papers are excluded from the build; a daily scheduled run publishes them. GitHub disables scheduled workflows in public repos after 60 days without activity.
 12. **Clean break.** No compatibility with old localStorage keys or markup.
 13. **Reading aids.** No access keys. Keep hover heading anchors, the copy-code button, the paper contents list (rail on wide screens, drawer below), scroll-spy and back-to-top.
-14. **Contact and privacy.** `/contact/` is linked in the footer and indexable. `/privacy/` is linked in the footer; its text is approved by Joel.
+14. **Contact and privacy.** The form is on the home page at `/#contact`, linked in the nav and footer. `/privacy/` is linked in the footer; its text is approved by Joel.
 
 ### Theming
 - Self-contained module in `src/theming/`, so it can lift into the shared template later.

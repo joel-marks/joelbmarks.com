@@ -4,7 +4,7 @@ import { getEntry, render } from 'astro:content';
 import PageLayout from './PageLayout.astro';
 
 interface Props {
-  id: 'home' | 'about' | 'contact' | 'privacy' | 'papers' | 'demos';
+  id: 'home' | 'about' | 'privacy' | 'papers' | 'demos';
 }
 
 const entry = await getEntry('pages', Astro.props.id);

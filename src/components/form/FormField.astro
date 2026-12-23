@@ -32,9 +32,9 @@ const id = `field-${name}`;
 
   label {
     color: var(--heading);
-    font-size: 0.85rem;
-    font-weight: 600;
-    letter-spacing: 0.02em;
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+    font-weight: 500;
   }
 
   input,
@@ -45,11 +45,16 @@ const id = `field-${name}`;
     border-radius: var(--radius);
     background: var(--bg);
     color: var(--strong);
-    font: 400 0.95rem/1.5 var(--font-sans);
+    font: 400 1rem/1.5 var(--font-sans);
+  }
+
+  input {
+    height: 3rem;
   }
 
   textarea {
-    min-height: 9rem;
+    height: 10rem;
+    min-height: 6rem;
     resize: vertical;
   }
 

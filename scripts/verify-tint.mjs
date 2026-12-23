@@ -231,14 +231,14 @@ await Promise.all([
       ['heading', '/', 'main h1', 'color', 'heading'],
       ['card outline', '/papers/', '.card', 'borderTopColor', 'border'],
       ['hovered card', '/papers/', '.card', 'borderTopColor', 'card-border-hover', 'hover'],
-      ['form field', '/contact/', '.field input', 'borderTopColor', 'border-control'],
-      ['hovered form field', '/contact/', '.field input', 'borderTopColor', 'button-border-hover', 'hover'],
+      ['form field', '/', '.field input', 'borderTopColor', 'border-control'],
+      ['hovered form field', '/', '.field input', 'borderTopColor', 'button-border-hover', 'hover'],
       ['paper title', paper, '.sheet h1', 'color', 'title'],
       ['paper outline', paper, '.sheet', 'borderTopColor', 'border'],
       ['current contents link', paper, '#paper-contents [aria-current]', 'color', 'toc-marker'],
       // Never tinted.
       ['page', '/', 'html', 'backgroundColor', 'bg'],
-      ['body text', '/', 'main p', 'color', 'fg'],
+      ['body text', '/', '.prose p', 'color', 'fg'],
       ['card fill', '/papers/', '.card', 'backgroundColor', 'surface'],
       ['strong text in a paper', paper, '.prose-paper strong', 'color', 'strong'],
     ];

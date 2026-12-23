@@ -1,5 +1,24 @@
 ---
-import EntryPage from '../layouts/EntryPage.astro';
+/** The contact form is on the home page. This sends old links there. */
+import { SITE_LANG, SITE_NAME } from '../data/site';
+
+const target = '/#contact';
 ---
 
-<EntryPage id="contact" />
+<!doctype html>
+<html lang={SITE_LANG}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="robots" content="noindex" />
+    <meta http-equiv="refresh" content={`0; url=${target}`} />
+    <title>{`Contact | ${SITE_NAME}`}</title>
+  </head>
+  <body>
+    <main>
+      <h1>Contact</h1>
+      <p><a href={target}>Go to the contact form</a></p>
+    </main>
+  </body>
+</html>
