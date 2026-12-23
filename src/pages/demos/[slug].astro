@@ -1,7 +1,7 @@
 ---
-import { Image } from 'astro:assets';
 import { render } from 'astro:content';
 import type { GetStaticPaths } from 'astro';
+import ThemedImage from '../../components/content/ThemedImage.astro';
 import PageLayout from '../../layouts/PageLayout.astro';
 import { getPublished } from '../../lib/published';
 
@@ -12,32 +12,10 @@ export const getStaticPaths = (async () => {
 
 const { demo } = Astro.props;
 const { Content } = await render(demo);
-const { title, description, image, imageAlt = '' } = demo.data;
+const { title, description, image, imageDark, imageAlt = '' } = demo.data;
 ---
 
 <PageLayout title={title} description={description}>
-  {
-    image && (
-      <Image
-        class="featured"
-        src={image}
-        alt={imageAlt}
-        widths={[360, 720, 1080, 1440]}
-        sizes="(min-width: 47rem) 45rem, 100vw"
-        loading="eager"
-        fetchpriority="high"
-      />
-    )
-  }
+  {image && <ThemedImage src={image} dark={imageDark} alt={imageAlt} />}
   <Content />
 </PageLayout>
-
-<style>
-  .featured {
-    width: 100%;
-    height: auto;
-    margin-block: 0 2rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-  }
-</style>
