@@ -3,12 +3,15 @@
  * Development only: every component on one page. Change the preset and mode
  * from the header's display settings.
  */
+import sampleDark from '../assets/demos/opensendform-dark.png';
+import sampleLight from '../assets/demos/opensendform-light.png';
 import LinkedinLogo from 'phosphor-astro/LinkedinLogoFill.astro';
 import Button from '../components/content/Button.astro';
 import Callout from '../components/content/Callout.astro';
 import EntryCard from '../components/content/EntryCard.astro';
 import EntryList from '../components/content/EntryList.astro';
 import Prose from '../components/content/Prose.astro';
+import ThemedImage from '../components/content/ThemedImage.astro';
 import ContactForm from '../components/form/ContactForm.astro';
 import PaperSheet from '../components/paper/PaperSheet.astro';
 import { themeSettings } from '../data/site';
@@ -99,6 +102,11 @@ const callouts = ['note', 'info', 'tip', 'warning', 'danger'] as const;
           published={samplePaper.published}
         />
       </EntryList>
+    </section>
+
+    <section data-guide="image" aria-labelledby="guide-image">
+      <h2 id="guide-image">Image for each mode</h2>
+      <ThemedImage src={sampleLight} dark={sampleDark} alt="A sample with a light and a dark version" />
     </section>
 
     <section data-guide="form" aria-labelledby="guide-form">

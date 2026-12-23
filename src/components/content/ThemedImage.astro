@@ -1,0 +1,64 @@
+---
+/**
+ * An image across the text column, with an optional second version for dark mode.
+ *
+ * CSS picks the version from `data-mode` on <html>, or the system setting when
+ * there is none, so it is right at first paint and without JavaScript. Both load
+ * at once, so changing mode never leaves a gap. Print always uses the light one.
+ */
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  src: ImageMetadata;
+  /** The same picture for dark mode. Without it, `src` shows in both. */
+  dark?: ImageMetadata;
+  /** Describes both versions. */
+  alt: string;
+}
+
+const { src, dark, alt } = Astro.props;
+const shared = {
+  alt,
+  widths: [360, 720, 1080, 1440],
+  sizes: '(min-width: 47rem) 45rem, 100vw',
+  loading: 'eager' as const,
+};
+---
+
+<Image {...shared} src={src} class:list={['image', dark && 'light']} />
+{dark && <Image {...shared} src={dark} class="image dark" />}
+
+<style>
+  .image {
+    width: 100%;
+    height: auto;
+    margin-block: 0 2rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+
+  .dark {
+    display: none;
+  }
+
+  @media screen {
+    :global(:root[data-mode='dark']) .light {
+      display: none;
+    }
+
+    :global(:root[data-mode='dark']) .dark {
+      display: block;
+    }
+  }
+
+  @media screen and (prefers-color-scheme: dark) {
+    :global(:root:not([data-mode])) .light {
+      display: none;
+    }
+
+    :global(:root:not([data-mode])) .dark {
+      display: block;
+    }
+  }
+</style>

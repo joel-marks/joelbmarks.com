@@ -44,6 +44,9 @@ const demos = defineCollection({
     updated: z.coerce.date().optional(),
     /** Shown at the top of the demo's page. */
     image: image().optional(),
+    /** The same picture for dark mode. Without it, `image` shows in both modes. */
+    imageDark: image().optional(),
+    /** Describes both versions. */
     imageAlt: z.string().optional(),
   }),
 });

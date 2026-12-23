@@ -273,6 +273,39 @@ async () => {
     .flatMap((file) => readFileSync(file, 'utf8').split('\n').flatMap((line, i) => (old.test(line) ? [`${file.slice(root.length)}:${i + 1}`] : [])));
   report(!hits.length, 'no names from the old site in src/', hits.join(', '));
 },
+
+// 12. An image with two versions shows the one for the mode, and only that one.
+async () => {
+  const wrong = [];
+  let count = 0;
+  const check = async (page, name, expected) => {
+    count++;
+    const shown = await page.locator('[data-guide="image"] img').evaluateAll((images) =>
+      images.filter((image) => image.checkVisibility()).map((image) => /-(light|dark)\b/.exec(image.currentSrc)?.[1]));
+    if (shown.join() !== expected) wrong.push(`${name}: ${shown.join(' and ') || 'nothing'}`);
+  };
+  for (const colorScheme of ['light', 'dark']) {
+    const page = await open('/styleguide/', { colorScheme });
+    for (const id of presetIds) {
+      for (const mode of ['light', 'dark', 'system']) {
+        await page.evaluate(([preset, value]) => {
+          window.siteTheme.set('preset', preset);
+          window.siteTheme.set('mode', value);
+        }, [id, mode]);
+        const wanted = mode === 'system' ? colorScheme : mode;
+        await check(page, `${id}, ${mode}, system ${colorScheme}`, presetModes(id).includes(wanted) ? wanted : presetModes(id)[0]);
+      }
+    }
+    await page.emulateMedia({ media: 'print' });
+    await check(page, `print, system ${colorScheme}`, 'light');
+    await page.context().close();
+
+    const plain = await open('/styleguide/', { colorScheme, javaScriptEnabled: false });
+    await check(plain, `no JavaScript, system ${colorScheme}`, colorScheme);
+    await plain.context().close();
+  }
+  report(!wrong.length, 'an image with two versions follows the mode', wrong.join('; ') || `${count} cases`);
+},
 ];
 await inBatches(jobs, (job) => job());
 
