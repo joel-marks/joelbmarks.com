@@ -9,11 +9,11 @@ import { person } from '../lib/schema';
 const entry = await getEntry('pages', 'home');
 if (!entry) throw new Error('No page called "home" in src/content/pages.');
 const { Content } = await render(entry);
-const { title, heading, description, noindex } = entry.data;
+const { title, heading, tagline, description, noindex } = entry.data;
 ---
 
 <PageLayout heading={heading ?? title} description={description} noindex={noindex}>
   <JsonLd slot="head" data={person(Astro.site!, portrait.src)} />
-  <ProfileHeader slot="intro" name={heading ?? title} />
+  <ProfileHeader slot="intro" name={heading ?? title} tagline={tagline} />
   <Content />
 </PageLayout>

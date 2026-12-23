@@ -12,6 +12,8 @@ const pages = defineCollection({
     description,
     /** The page's h1, when it differs from `title`. */
     heading: z.string().optional(),
+    /** A short line under the name, on the home page. */
+    tagline: z.string().optional(),
     /** Keeps the page out of search engines and the sitemap. */
     noindex: z.boolean().default(false),
   }),
