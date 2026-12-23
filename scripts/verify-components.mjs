@@ -240,9 +240,9 @@ async () => {
   await page.context().close();
 },
 
-// 10. Third parties: none, except the form service where the form is.
+// 10. Third parties: none on load, and only the form service once someone enters the form.
 async () => {
-  const hosts = async (path) => {
+  const hosts = async (path, enter) => {
     const context = await browser.newContext();
     const page = await context.newPage();
     const seen = new Set();
@@ -251,15 +251,17 @@ async () => {
       if (protocol.startsWith('http') && host !== new URL(origin).host) seen.add(host);
     });
     await page.goto(origin + path, { waitUntil: 'load' });
+    if (enter) await page.locator('#field-name').focus();
     await page.waitForTimeout(3000);
     await context.close();
     return [...seen];
   };
-  const withForm = await hosts('/styleguide/');
-  const without = [...(await hosts('/')), ...(await hosts('/styleguide/paper/'))];
-  report(!without.length, 'no third-party requests without the form', without.join());
-  report(withForm.every((host) => ['app.opensendform.com', 'challenges.cloudflare.com'].includes(host)),
-    'only the form service with it', withForm.join(', '));
+  const onLoad = (await Promise.all(['/', '/styleguide/', '/styleguide/paper/', '/privacy/'].map((path) => hosts(path)))).flat();
+  const entered = await hosts('/', true);
+  const allowed = ['app.opensendform.com', 'challenges.cloudflare.com'];
+  report(!onLoad.length, 'no third-party requests on load', onLoad.join());
+  report(entered.includes(allowed[0]) && entered.every((host) => allowed.includes(host)),
+    'only the form service once a field has focus', entered.join(', '));
 },
 
 // 11. Names from the old site.

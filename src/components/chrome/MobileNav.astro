@@ -101,3 +101,11 @@ const current = (href: string) => (href === Astro.url.pathname ? 'page' : undefi
     font-weight: 500;
   }
 </style>
+
+<script>
+  // A link to a place on this page does not reload it, so the menu would stay open.
+  const menu = document.getElementById('mobile-menu');
+  menu?.addEventListener('click', (event) => {
+    if ((event.target as Element).closest('a')) menu.hidePopover();
+  });
+</script>

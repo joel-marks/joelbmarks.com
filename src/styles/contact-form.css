@@ -5,10 +5,15 @@
  * specificity. Turnstile itself is an iframe and cannot be styled.
  */
 .contact-form {
+  /* The panel: a step darker than --surface in both modes. */
+  --form-bg: light-dark(
+    color-mix(in oklab, var(--surface), var(--border) 25%),
+    color-mix(in oklab, var(--surface), var(--bg) 40%)
+  );
   --osf-radius: var(--radius);
   --osf-accent: var(--accent);
   --osf-on-accent: var(--on-accent);
-  --osf-surface: var(--surface);
+  --osf-surface: var(--form-bg);
   --osf-border: var(--border);
   --osf-error: var(--callout-danger);
   --osf-overlay-bg: color-mix(in srgb, var(--bg) 94%, transparent);
@@ -35,7 +40,7 @@
   .osf-dialog,
   .osf-submitted {
     border: 1px solid var(--border);
-    background: var(--surface);
+    background: var(--form-bg);
     color: var(--fg);
     font-family: var(--font-sans);
   }

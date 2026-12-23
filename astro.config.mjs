@@ -52,8 +52,14 @@ export default defineConfig({
 
   integrations: [
     mdx(),
-    // Writes /sitemap-index.xml. A page marked `noindex` in its front matter is left out.
-    sitemap({ filter: (page) => !noindexUrls(new URL('./src/content/pages/', import.meta.url)).has(new URL(page).pathname) }),
+    // Writes /sitemap-index.xml. A page marked `noindex` in its front matter is left out,
+    // and so is /contact/, which only redirects.
+    sitemap({
+      filter: (page) => {
+        const { pathname } = new URL(page);
+        return pathname !== '/contact/' && !noindexUrls(new URL('./src/content/pages/', import.meta.url)).has(pathname);
+      },
+    }),
     styleguide(),
   ],
 

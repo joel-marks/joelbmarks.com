@@ -3,9 +3,10 @@
  * The contact form, sent through OpenSendForm.
  *
  * Their script upgrades the form in place: it checks for spam with Cloudflare
- * Turnstile, sends with fetch, and shows the result. Without it the form still
- * posts to `action`. The script tag lives here, so only a page with this form
- * loads it. styles/contact-form.css styles what the script adds.
+ * Turnstile, sends with fetch, and shows the result. It loads when someone first
+ * enters the form, so nobody else's browser contacts either company. Without
+ * JavaScript the form still posts to `action`. styles/contact-form.css styles
+ * what the script adds.
  */
 import { contactForm } from '../../data/site';
 import '../../styles/contact-form.css';
@@ -15,14 +16,14 @@ import FormField from './FormField.astro';
 const { key, serviceUrl, scriptVersion } = contactForm;
 ---
 
-<div class="contact-form">
+<contact-form class="contact-form" data-script={`${serviceUrl}/embed/osf.js?v=${scriptVersion}`}>
   <form
     action={`${serviceUrl}/v1/form/${key}/submit`}
     method="post"
     data-osf-key={key}
     data-osf-url={serviceUrl}
   >
-    <div class="row">
+    <div class="who">
       <FormField type="text" name="name" label="Your name" autocomplete="name" required />
       <FormField type="email" name="email" label="Your email" autocomplete="email" required />
     </div>
@@ -31,29 +32,76 @@ const { key, serviceUrl, scriptVersion } = contactForm;
     <input type="text" name="_osf_hp" style="display:none" aria-hidden="true" tabindex="-1" autocomplete="off" />
     <div class="submit"><Button type="submit" variant="accent">Send</Button></div>
   </form>
-</div>
+</contact-form>
 
-<script is:inline src={`${serviceUrl}/embed/osf.js?v=${scriptVersion}`} defer></script>
+<script>
+  class ContactForm extends HTMLElement {
+    #loading?: Promise<void>;
+
+    connectedCallback() {
+      const form = this.querySelector('form')!;
+      form.addEventListener('focusin', () => this.#load(form), { once: true });
+      form.addEventListener('submit', async (event) => {
+        // Their script marks the form once it has taken over.
+        if (form.dataset.osfInit) return;
+        // Sent before it arrived: wait for it, then send again.
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        await this.#load(form);
+        if (form.dataset.osfInit) form.requestSubmit();
+        else form.submit();
+      });
+    }
+
+    #load(form: HTMLFormElement) {
+      return (this.#loading ??= new Promise((resolve) => {
+        const script = document.createElement('script');
+        script.src = this.dataset.script!;
+        // It moves the form in the page, which drops the cursor from the field.
+        let field: Element | null = null;
+        const remember = () => (field = form.contains(document.activeElement) ? document.activeElement : null);
+        form.addEventListener('focusin', remember);
+        form.addEventListener('focusout', (event) => event.relatedTarget && (field = null));
+        remember();
+        script.onload = () => {
+          form.removeEventListener('focusin', remember);
+          if (field instanceof HTMLElement && document.activeElement === document.body) field.focus({ preventScroll: true });
+          resolve();
+        };
+        script.onerror = () => resolve();
+        document.head.append(script);
+      }));
+    }
+  }
+
+  if (!customElements.get('contact-form')) customElements.define('contact-form', ContactForm);
+</script>
 
 <style>
+  contact-form {
+    display: block;
+  }
+
   form {
     display: flex;
     flex-direction: column;
-    gap: 1.15rem;
+    gap: 1.25rem;
     padding: clamp(1.1rem, 4vw, 1.75rem);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    background: var(--surface);
+    background: var(--form-bg);
     font-family: var(--font-sans);
   }
 
-  .row {
+  .who {
     display: grid;
-    gap: inherit;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 1.25rem;
   }
 
-  @media (min-width: 48rem) {
-    .row {
+  @media (min-width: 40rem) {
+    .who {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }

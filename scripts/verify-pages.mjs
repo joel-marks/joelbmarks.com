@@ -12,6 +12,8 @@ import { chromium } from 'playwright';
 const root = new URL('..', import.meta.url).pathname;
 const paths = globSync('dist/**/*.html', { cwd: root })
   .map((file) => file.replace(/^dist/, '').replace(/index\.html$/, ''))
+  // Leaves at once for the home page. verify-contact.mjs checks it.
+  .filter((path) => path !== '/contact/')
   .sort();
 const papers = paths.filter((path) => /^\/papers\/./.test(path));
 
