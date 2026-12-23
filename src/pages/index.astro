@@ -1,9 +1,19 @@
 ---
+import { getEntry, render } from 'astro:content';
+import portrait from '../assets/joel-marks.png';
+import ProfileHeader from '../components/content/ProfileHeader.astro';
 import JsonLd from '../components/seo/JsonLd.astro';
-import EntryPage from '../layouts/EntryPage.astro';
+import PageLayout from '../layouts/PageLayout.astro';
 import { person } from '../lib/schema';
+
+const entry = await getEntry('pages', 'home');
+if (!entry) throw new Error('No page called "home" in src/content/pages.');
+const { Content } = await render(entry);
+const { title, heading, description, noindex } = entry.data;
 ---
 
-<EntryPage id="home">
-  <JsonLd slot="head" data={person(Astro.site!)} />
-</EntryPage>
+<PageLayout heading={heading ?? title} description={description} noindex={noindex}>
+  <JsonLd slot="head" data={person(Astro.site!, portrait.src)} />
+  <ProfileHeader slot="intro" name={heading ?? title} />
+  <Content />
+</PageLayout>

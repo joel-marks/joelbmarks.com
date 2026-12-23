@@ -4,13 +4,14 @@ import { SITE_LANG, SITE_NAME, socialLinks } from '../data/site';
 const context = 'https://schema.org';
 
 /** Joel, for the home and about pages. */
-export function person(site: URL) {
+export function person(site: URL, image?: string) {
   return {
     '@context': context,
     '@type': 'Person',
     name: SITE_NAME,
     alternateName: 'Joel Marks',
     url: site.href,
+    ...(image && { image: new URL(image, site).href }),
     sameAs: socialLinks.map(({ href }) => href),
   };
 }

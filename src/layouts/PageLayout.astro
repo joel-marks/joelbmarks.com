@@ -17,7 +17,8 @@ const { title, heading = title, description, noindex } = Astro.props;
 <BaseLayout title={title} description={description} noindex={noindex}>
   <slot name="head" slot="head" />
   <div class="mx-auto max-w-main">
-    <h1 class="mt-6 mb-7 text-h1 font-extralight">{heading}</h1>
+    {/* A page may bring its own opening, with its own h1. */}
+    <slot name="intro"><h1 class="mt-6 mb-7 text-h1 font-extralight">{heading}</h1></slot>
     <Prose><slot /></Prose>
     <slot name="after" />
   </div>
