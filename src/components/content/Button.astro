@@ -10,6 +10,8 @@ interface Props {
   variant?: 'default' | 'accent';
   /** A phosphor-astro icon component, shown before the label. */
   icon?: (props: HTMLAttributes<'svg'>) => any;
+  /** For a real button only. */
+  disabled?: boolean;
   /** Opens the link in a new tab. */
   newTab?: boolean;
 }
@@ -20,6 +22,7 @@ const {
   size = 'default',
   variant = 'default',
   icon: Icon,
+  disabled = false,
   newTab = false,
 } = Astro.props;
 
@@ -34,7 +37,7 @@ const classes = ['button', size, variant];
       {newTab && <span class="sr-only">(opens in a new tab)</span>}
     </a>
   ) : (
-    <button type={type} class:list={classes}>
+    <button type={type} disabled={disabled} class:list={classes}>
       {Icon && <Icon width="1em" height="1em" aria-hidden="true" />}
       <slot />
     </button>

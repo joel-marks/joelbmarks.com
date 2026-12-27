@@ -1,5 +1,6 @@
 /*
- * What OpenSendForm's script adds to the contact form.
+ * What openSendForm adds to the contact form: messages, the panels for a lost
+ * connection, the row with Turnstile and the confirmation.
  *
  * Its own styles arrive later and unlayered, so these rules win on
  * specificity. Turnstile itself is an iframe and cannot be styled.
@@ -18,8 +19,56 @@
   --osf-error: var(--callout-danger);
   --osf-overlay-bg: color-mix(in srgb, var(--bg) 94%, transparent);
 
-  .osf-cf {
-    margin: 0 0 1.15rem;
+  /* Turnstile and the button: side by side, or one above the other. */
+  .osf-row {
+    gap: 1rem;
+  }
+
+  /* No connection. Beside the button, or in place of the form while it is empty. */
+  .osf-panel {
+    margin: 1.25rem 0 0;
+    padding: 1rem 1.1rem;
+    border-color: var(--border-control);
+    background: var(--bg);
+    color: var(--fg);
+    font: 400 0.95rem/1.5 var(--font-sans);
+  }
+
+  form + .osf-panel {
+    margin: 0;
+    padding: clamp(1.1rem, 4vw, 1.75rem);
+    border-color: var(--border);
+    background: var(--form-bg);
+  }
+
+  .osf-panel strong {
+    color: var(--heading);
+    font-weight: 600;
+  }
+
+  .osf-panel p {
+    margin: 0.35rem 0 1rem;
+  }
+
+  .osf-panel :is(button, a) {
+    margin: 0 0.6rem 0.6rem 0;
+    padding: 0.5rem 0.9rem;
+    border-color: var(--button-border);
+    background: var(--button-bg);
+    color: var(--button-fg);
+    font: 500 0.9rem/1.2 var(--font-sans);
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .osf-panel :is(button, a):hover {
+    border-color: var(--button-border-hover);
+  }
+
+  .osf-line {
+    margin: 1.25rem 0 0;
+    color: var(--fg);
+    font: 400 0.95rem/1.5 var(--font-sans);
   }
 
   .osf-form-error,

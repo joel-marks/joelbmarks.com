@@ -18,7 +18,8 @@ The final repo is idiomatic, standard Astro. Carry over no Hugo structure, namin
 - **Licensing:** free and open-source only.
 - **JavaScript:** no framework. Interactivity is small vanilla custom elements that respect `prefers-reduced-motion`.
 - **Styling:** Tailwind v4, CSS-first config, default palette removed. Only semantic tokens are exposed as CSS variables. No raw hex in components.
-- **Third parties:** no runtime requests except OpenSendForm (which loads Cloudflare Turnstile) in the contact form on the home page, whose script loads only when someone enters a field. No CDNs.
+- **Third parties:** no runtime requests except openSendForm (which loads Cloudflare Turnstile) in the contact form on the home page, which connects only when someone clicks or focuses the form (`data-osf-load="focus"`). No CDNs.
+- **Contact form:** the embed code of openSendForm, with its inline script unchanged. Before changing the form, read https://opensendform.com/osf-integration.md, and never write a custom loader.
 - **Fonts:** self-hosted via Astro's fonts API. Raleway (logo), Inter (UI and headings), Source Serif 4 (body), on papers too.
 - **Content:** content collections with Zod schemas; MDX where components are needed; GFM on.
 - **Markdown:** Astro's default Sätteri processor, which does not run remark or rehype plugins. Heading anchors are a small local Sätteri plugin.
