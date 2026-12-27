@@ -23,11 +23,10 @@ export const socialLinks = [
   { label: 'GitHub', href: 'https://github.com/joel-marks', icon: 'github' },
 ] as const satisfies (NavLink & { icon: string })[];
 
-/** OpenSendForm. The key is a public form identifier, not a secret. */
+/** openSendForm. The key is a public form identifier, not a secret. */
 export const contactForm = {
   key: 'osf_d7b2510289b0db9d3e986600e3964451',
   serviceUrl: 'https://app.opensendform.com',
-  scriptVersion: '0.5.4',
 };
 
 /** The site's look. To change it, see src/theming/README.md. */

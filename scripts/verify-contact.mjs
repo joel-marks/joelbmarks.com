@@ -1,7 +1,7 @@
 /**
  * Browser checks on the contact form and the /contact/ redirect. Run `npm run build` first.
  *
- * Loads the real form service, but sends nothing.
+ * Loads the real form service, but sends nothing: a submit request never leaves the browser.
  * `--screens <folder>` also saves the home page and its form.
  */
 import { mkdirSync, readFileSync } from 'node:fs';
@@ -18,6 +18,9 @@ const phone = { width: 390, height: 844 };
 const desktop = { width: 1280, height: 800 };
 const SERVICE = 'app.opensendform.com';
 const TURNSTILE = 'challenges.cloudflare.com';
+const SCRIPT = `https://${SERVICE}/embed/osf.js*`;
+const SUBMIT = `https://${SERVICE}/v1/form/*/submit`;
+const mocked = (body) => (route) => route.fulfill({ json: body, headers: { 'access-control-allow-origin': '*' } });
 /** Turnstile also loads from subdomains of its own host. */
 const expected = (host) => host === SERVICE || host === TURNSTILE || host.endsWith(`.${TURNSTILE}`);
 
@@ -34,12 +37,49 @@ async function visit(path, options, stored, live = false) {
     const url = new URL(request.url());
     if (url.protocol.startsWith('http') && url.origin !== base) hosts.add(url.host);
   });
+  await page.route(SUBMIT, mocked({ ok: true }));
   await page.goto(base + path, { waitUntil: 'networkidle' });
   return { context, page, hosts };
 }
 
 const jobs = [
-  // 1. The script loads on the first entry, however it is made, and the cursor stays.
+  // 1. The embed code reaches the page as openSendForm wrote it.
+  () => {
+    const source = readFileSync(join(root, 'src/components/form/ContactForm.astro'), 'utf8');
+    const starter = /<script is:inline>([\s\S]*?)<\/script>/.exec(source)[1];
+    const html = readFileSync(join(dist, 'index.html'), 'utf8');
+    const form = /<form [^>]*data-osf-key[^>]*>/.exec(html)[0];
+    report(html.includes(`<script>${starter}</script>`), 'the starter script is unchanged by the build');
+    report(form.includes('data-osf-embed="1"') && form.includes('data-osf-load="focus"') && !/ (?:action|method|data-osf-contact)=/.test(form) && !html.includes('osf.js?v='),
+      'the form tag waits for focus, and has no action and no version', form);
+  },
+
+  // 2. The service answers its script with a web page, as a bot check does. The visitor
+  //    stays, the text stays, and the message goes out once the service is back.
+  async () => {
+    const { context, page } = await visit('/', { viewport: desktop }, {}, true);
+    let sent = '';
+    await page.route(SUBMIT, (route) => ((sent = route.request().postData()), mocked({ ok: true })(route)));
+    // Without a sitekey there is no Turnstile, which a test cannot pass.
+    await page.route(`https://${SERVICE}/v1/form/*/token`, mocked({ ok: true, token: 'test', min_seconds: 3 }));
+    await page.route(SCRIPT, (route) => route.fulfill({ contentType: 'text/html', body: '<!DOCTYPE html><title>One moment</title>' }));
+    let left = 0;
+    page.on('framenavigated', (frame) => frame === page.mainFrame() && left++);
+    await page.locator('#field-name').fill('Ada');
+    await page.locator('#field-email').fill('ada@example.com');
+    await page.locator('#field-message').fill('Hello');
+    await page.locator('form button[type="submit"]').click();
+    const panel = page.locator('.osf-panel');
+    const said = await panel.getByText('Your message has not been sent').waitFor({ timeout: 10_000 }).then(() => true, () => false);
+    report(said && !left && (await page.locator('#field-message').inputValue()) === 'Hello', 'a blocked script: a message, the same page and the text still there');
+    await page.unroute(SCRIPT);
+    await panel.getByRole('button', { name: 'Try again' }).click();
+    const done = await page.locator('.osf-dialog').waitFor({ timeout: 15_000 }).then(() => true, () => false);
+    report(done && !left && new URLSearchParams(sent).get('message') === 'Hello', 'Try again sends the message without a reload');
+    await context.close();
+  },
+
+  // 3. The script loads on the first entry, however it is made, and the cursor stays.
   ...[
     ['keyboard', { viewport: desktop }, async (page) => {
       for (let i = 0; i < 40 && !(await page.evaluate(() => document.activeElement.id === 'field-name')); i++) await page.keyboard.press('Tab');
@@ -52,7 +92,7 @@ const jobs = [
     await page.waitForTimeout(1000);
     report(!hosts.size, `${name}: nothing from another company on load or scroll`, [...hosts].join());
     await enter(page);
-    await page.waitForSelector('form[data-osf-init]', { state: 'attached', timeout: 15_000 }).catch(() => {});
+    await page.waitForSelector('.osf-row .osf-cf', { state: 'attached', timeout: 15_000 }).catch(() => {});
     await page.waitForTimeout(3000);
     report(hosts.has(SERVICE) && hosts.has(TURNSTILE) && [...hosts].every(expected), `${name}: a field with focus loads the form service and Turnstile`, [...hosts].join(', '));
     await page.keyboard.type('Ada');
@@ -60,7 +100,7 @@ const jobs = [
     await context.close();
   }),
 
-  // 2. /contact/.
+  // 4. /contact/.
   async () => {
     const { context, page } = await visit('/contact/', { viewport: desktop });
     await page.waitForURL(`${origin}/#contact`, { timeout: 5000 }).catch(() => {});
@@ -83,7 +123,7 @@ const jobs = [
     await still.context.close();
   },
 
-  // 3. Arriving at the form: the h1 has gone, so the logo shows.
+  // 5. Arriving at the form: the h1 has gone, so the logo shows.
   ...[phone, desktop, { width: 1280, height: 1100 }].map((viewport) => async () => {
     const { context, page } = await visit('/#contact', { viewport });
     await page.waitForTimeout(1200);
@@ -102,7 +142,7 @@ const jobs = [
     await context.close();
   }),
 
-  // 4. The mobile menu closes on a link to the same page.
+  // 6. The mobile menu closes on a link to the same page.
   async () => {
     const { context, page } = await visit('/', { viewport: phone, reducedMotion: 'reduce' });
     await page.getByRole('button', { name: 'Menu' }).click();
@@ -115,7 +155,7 @@ const jobs = [
     await context.close();
   },
 
-  // 5. axe on the home page, thin h2 included, with screenshots.
+  // 7. axe on the home page, thin h2 included, with screenshots.
   ...['light', 'dark'].flatMap((mode) => [phone, desktop].map((viewport) => async () => {
     const { context, page } = await visit('/', { viewport, colorScheme: mode, reducedMotion: 'reduce' }, { 'theme-preset': 'paper', 'theme-mode': mode });
     const { violations } = await new AxeBuilder({ page }).analyze();
