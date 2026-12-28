@@ -50,8 +50,9 @@ const jobs = [
     const html = readFileSync(join(dist, 'index.html'), 'utf8');
     const form = /<form [^>]*data-osf-key[^>]*>/.exec(html)[0];
     report(html.includes(`<script>${starter}</script>`), 'the starter script is unchanged by the build');
-    report(form.includes('data-osf-embed="1"') && form.includes('data-osf-load="focus"') && !/ (?:action|method|data-osf-contact)=/.test(form) && !html.includes('osf.js?v='),
+    report(form.includes('data-osf-embed="2"') && form.includes('data-osf-turnstile') && form.includes('data-osf-load="focus"') && !/ (?:action|method|data-osf-contact)=/.test(form) && !html.includes('osf.js?v='),
       'the form tag waits for focus, and has no action and no version', form);
+    report(/<p data-osf-notice[^>]*>We will use your details[^<]*<a href="\/privacy"[\s\S]*?<button[^>]*type="submit"[^>]*disabled/.test(html), 'the notice about personal details is in the page, above the button');
   },
 
   // 2. The service answers its script with a web page, as a bot check does. The visitor
@@ -100,7 +101,32 @@ const jobs = [
     await context.close();
   }),
 
-  // 4. /contact/.
+  // 4. The box for Turnstile holds its place from the start, in the site's mode and not
+  //    the system's. A script that never loads replaces the empty form.
+  ...[
+    ['light', 'dark', 'paper', 'light'],
+    ['dark', 'light', 'paper', 'dark'],
+    ['a dark-only preset', 'light', 'monokai', 'dark', 'light'],
+  ].map(([name, colorScheme, preset, theme, mode = theme]) => async () => {
+    const { context, page, hosts } = await visit('/', { viewport: desktop, colorScheme }, { 'theme-preset': preset, 'theme-mode': mode }, true);
+    const box = await page.locator('.osf-cf').evaluate((el) => {
+      const { width, height } = el.getBoundingClientRect();
+      return `${width}x${height} ${getComputedStyle(el).backgroundColor}`;
+    });
+    const set = await page.locator('form[data-osf-embed]').getAttribute('data-osf-theme');
+    report(set === theme && box === `300x65 ${theme === 'dark' ? 'rgb(49, 49, 49)' : 'rgb(248, 248, 248)'}` && !hosts.size, `${name}: the Turnstile box follows the site's mode`, `${set}, ${box}`);
+    await context.close();
+  }),
+  async () => {
+    const { context, page } = await visit('/', { viewport: desktop }, {}, true);
+    await page.route(SCRIPT, (route) => route.abort());
+    await page.locator('#field-name').click();
+    const said = await page.getByText('This form is not available right now', { exact: true }).waitFor({ timeout: 10_000 }).then(() => true, () => false);
+    report(said && !(await page.locator('form[data-osf-embed]').isVisible()), 'a blocked script before typing: a message replaces the form');
+    await context.close();
+  },
+
+  // 5. /contact/.
   async () => {
     const { context, page } = await visit('/contact/', { viewport: desktop });
     await page.waitForURL(`${origin}/#contact`, { timeout: 5000 }).catch(() => {});
@@ -123,7 +149,7 @@ const jobs = [
     await still.context.close();
   },
 
-  // 5. Arriving at the form: the h1 has gone, so the logo shows.
+  // 6. Arriving at the form: the h1 has gone, so the logo shows.
   ...[phone, desktop, { width: 1280, height: 1100 }].map((viewport) => async () => {
     const { context, page } = await visit('/#contact', { viewport });
     await page.waitForTimeout(1200);
@@ -142,7 +168,7 @@ const jobs = [
     await context.close();
   }),
 
-  // 6. The mobile menu closes on a link to the same page.
+  // 7. The mobile menu closes on a link to the same page.
   async () => {
     const { context, page } = await visit('/', { viewport: phone, reducedMotion: 'reduce' });
     await page.getByRole('button', { name: 'Menu' }).click();
@@ -155,7 +181,7 @@ const jobs = [
     await context.close();
   },
 
-  // 7. axe on the home page, thin h2 included, with screenshots.
+  // 8. axe on the home page, thin h2 included, with screenshots.
   ...['light', 'dark'].flatMap((mode) => [phone, desktop].map((viewport) => async () => {
     const { context, page } = await visit('/', { viewport, colorScheme: mode, reducedMotion: 'reduce' }, { 'theme-preset': 'paper', 'theme-mode': mode });
     const { violations } = await new AxeBuilder({ page }).analyze();

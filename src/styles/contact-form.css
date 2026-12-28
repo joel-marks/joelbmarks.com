@@ -19,9 +19,10 @@
   --osf-error: var(--callout-danger);
   --osf-overlay-bg: color-mix(in srgb, var(--bg) 94%, transparent);
 
-  /* Turnstile and the button: side by side, or one above the other. */
-  .osf-row {
-    gap: 1rem;
+  /* The box that holds Turnstile. Its size is fixed: change only the corners. */
+  .osf-cf {
+    border-radius: var(--radius);
+    overflow: hidden;
   }
 
   /* No connection. Beside the button, or in place of the form while it is empty. */
@@ -50,18 +51,17 @@
     margin: 0.35rem 0 1rem;
   }
 
-  .osf-panel :is(button, a) {
+  .osf-panel button {
     margin: 0 0.6rem 0.6rem 0;
     padding: 0.5rem 0.9rem;
     border-color: var(--button-border);
     background: var(--button-bg);
     color: var(--button-fg);
     font: 500 0.9rem/1.2 var(--font-sans);
-    text-decoration: none;
     cursor: pointer;
   }
 
-  .osf-panel :is(button, a):hover {
+  .osf-panel button:hover {
     border-color: var(--button-border-hover);
   }
 
