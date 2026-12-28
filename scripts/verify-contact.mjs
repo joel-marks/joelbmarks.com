@@ -50,9 +50,9 @@ const jobs = [
     const html = readFileSync(join(dist, 'index.html'), 'utf8');
     const form = /<form [^>]*data-osf-key[^>]*>/.exec(html)[0];
     report(html.includes(`<script>${starter}</script>`), 'the starter script is unchanged by the build');
-    report(form.includes('data-osf-embed="2"') && form.includes('data-osf-turnstile') && form.includes('data-osf-load="focus"') && !/ (?:action|method|data-osf-contact)=/.test(form) && !html.includes('osf.js?v='),
+    report(form.includes('data-osf-embed="3"') && form.includes('data-osf-turnstile') && form.includes('data-osf-load="focus"') && !/ (?:action|method|data-osf-contact)=/.test(form) && !html.includes('osf.js?v='),
       'the form tag waits for focus, and has no action and no version', form);
-    report(/<p data-osf-notice[^>]*>We will use your details[^<]*<a href="\/privacy"[\s\S]*?<button[^>]*type="submit"[^>]*disabled/.test(html), 'the notice about personal details is in the page, above the button');
+    report(/<p data-osf-notice[^>]*><small[^>]*>We will use your details[^<]*<a href="\/privacy"[\s\S]*?<button[^>]*type="submit"[^>]*disabled/.test(html), 'the notice about personal details is in the page, above the button');
   },
 
   // 2. The service answers its script with a web page, as a bot check does. The visitor
@@ -75,7 +75,7 @@ const jobs = [
     report(said && !left && (await page.locator('#field-message').inputValue()) === 'Hello', 'a blocked script: a message, the same page and the text still there');
     await page.unroute(SCRIPT);
     await panel.getByRole('button', { name: 'Try again' }).click();
-    const done = await page.locator('.osf-dialog').waitFor({ timeout: 15_000 }).then(() => true, () => false);
+    const done = await page.locator('.osf-sent').waitFor({ timeout: 15_000 }).then(() => true, () => false);
     report(done && !left && new URLSearchParams(sent).get('message') === 'Hello', 'Try again sends the message without a reload');
     await context.close();
   },
@@ -93,7 +93,7 @@ const jobs = [
     await page.waitForTimeout(1000);
     report(!hosts.size, `${name}: nothing from another company on load or scroll`, [...hosts].join());
     await enter(page);
-    await page.waitForSelector('.osf-row .osf-cf', { state: 'attached', timeout: 15_000 }).catch(() => {});
+    await page.waitForSelector('.osf-bar .osf-cf', { state: 'attached', timeout: 15_000 }).catch(() => {});
     await page.waitForTimeout(3000);
     report(hosts.has(SERVICE) && hosts.has(TURNSTILE) && [...hosts].every(expected), `${name}: a field with focus loads the form service and Turnstile`, [...hosts].join(', '));
     await page.keyboard.type('Ada');
