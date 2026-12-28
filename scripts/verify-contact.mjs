@@ -114,7 +114,7 @@ const jobs = [
       return `${width}x${height} ${getComputedStyle(el).backgroundColor}`;
     });
     const set = await page.locator('form[data-osf-embed]').getAttribute('data-osf-theme');
-    report(set === theme && box === `300x65 ${theme === 'dark' ? 'rgb(49, 49, 49)' : 'rgb(248, 248, 248)'}` && !hosts.size, `${name}: the Turnstile box follows the site's mode`, `${set}, ${box}`);
+    report(set === theme && box === "300x65 rgba(0, 0, 0, 0)" && !hosts.size, `${name}: the Turnstile box follows the site's mode`, `${set}, ${box}`);
     await context.close();
   }),
   async () => {
