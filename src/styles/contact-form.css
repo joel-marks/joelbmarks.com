@@ -1,6 +1,6 @@
 /*
  * What openSendForm adds to the contact form: messages, the panels for a lost
- * connection, the row with Turnstile and the confirmation.
+ * connection, the row with Turnstile and the button, and the confirmation.
  *
  * Its own styles arrive later and unlayered, so these rules win on
  * specificity. Turnstile itself is an iframe and cannot be styled.
@@ -14,16 +14,8 @@
   --osf-radius: var(--radius);
   --osf-accent: var(--accent);
   --osf-on-accent: var(--on-accent);
-  --osf-surface: var(--form-bg);
   --osf-border: var(--border);
   --osf-error: var(--callout-danger);
-  --osf-overlay-bg: color-mix(in srgb, var(--bg) 94%, transparent);
-
-  /* The box that holds Turnstile. Its size is fixed: change only the corners. */
-  .osf-cf {
-    border-radius: var(--radius);
-    overflow: hidden;
-  }
 
   /* No connection. Beside the button, or in place of the form while it is empty. */
   .osf-panel {
@@ -86,16 +78,8 @@
     outline-color: var(--osf-error);
   }
 
-  .osf-dialog,
-  .osf-submitted {
-    border: 1px solid var(--border);
-    background: var(--form-bg);
-    color: var(--fg);
-    font-family: var(--font-sans);
-  }
-
-  .osf-dialog h2,
-  .osf-submitted h2 {
+  /* The confirmation, in place of the form. */
+  .osf-sent h2 {
     font-size: 1.25rem;
     font-weight: 600;
   }
