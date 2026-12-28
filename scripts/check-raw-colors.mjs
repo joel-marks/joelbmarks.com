@@ -1,5 +1,6 @@
 /** Fails on any literal colour outside src/theming/presets/. Use a semantic token instead.
- *  `oklch(from …)` is allowed: it changes a colour it is given, and names none. So is one built from variables. */
+ *  `oklch(from …)` is allowed: it changes a colour it is given, and names none. So is one built from variables.
+ *  openSendForm's inline script is skipped, because it must stay exactly as they wrote it. */
 import { globSync, readFileSync } from 'node:fs';
 
 const root = new URL('..', import.meta.url).pathname;
@@ -8,8 +9,12 @@ const files = globSync(['src/**/*.{astro,css,ts,js,mjs,mdx}', 'astro.config.mjs'
 );
 const literal = /#(?:[\da-f]{8}|[\da-f]{6}|[\da-f]{3,4})\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\((?!from\b|\$\{)/gi;
 
+/** Blanks the script but keeps its line breaks, so line numbers stay right. */
+const starter = /<script is:inline>\n\/\/ openSendForm starter:[\s\S]*?<\/script>/g;
+const ours = (text) => text.replace(starter, (script) => script.replace(/[^\n]/g, ''));
+
 const found = files.flatMap((file) =>
-  readFileSync(`${root}/${file}`, 'utf8')
+  ours(readFileSync(`${root}/${file}`, 'utf8'))
     .split('\n')
     .flatMap((line, i) => [...line.matchAll(literal)].map(([match]) => `${file}:${i + 1}  ${match}`)),
 );
