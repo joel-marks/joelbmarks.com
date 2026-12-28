@@ -136,6 +136,9 @@
  * openSendForm's own rules, which arrive later.
  */
 .contact-form .osf-bar {
+  --ts-line: 30%;
+  --ts-text: 60%;
+
   /* Set here: the box resets color-scheme, so light-dark() inside it is always light. */
   color: var(--muted);
 }
@@ -157,7 +160,9 @@
     display: flex;
     align-items: center;
     padding: 0 0.5rem 0 2.5rem;
-    border: 1px dashed;
+    border: 1px dashed color-mix(in srgb, currentColor var(--ts-line), transparent);
+    /* Not color: the outline mixes from currentColor, which must stay the muted colour. */
+    -webkit-text-fill-color: color-mix(in srgb, currentColor var(--ts-text), transparent);
     font: 400 0.75rem/1.35 var(--font-sans);
   }
 
@@ -169,7 +174,7 @@
     width: 1.25rem;
     height: 1.25rem;
     translate: 0 -50%;
-    background: currentColor;
+    background: color-mix(in srgb, currentColor var(--ts-text), transparent);
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z'/%3E%3Cpath d='m9 12 2 2 4-4'/%3E%3C/svg%3E")
       center / contain no-repeat;
   }
