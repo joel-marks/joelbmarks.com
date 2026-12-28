@@ -198,5 +198,13 @@
 
 /* Longer, after openSendForm's 0.25s delay, so that the label has gone first. */
 .contact-form .osf-bar .osf-in {
+  --ts-edge: 40%;
+
   animation-duration: 1.2s;
+
+  /* Softens the widget's own border: the outer 1px shows at --ts-edge, the rest in full. */
+  mask:
+    linear-gradient(color-mix(in srgb, black var(--ts-edge), transparent) 0 0),
+    /* stylelint-disable-next-line unit-disallowed-list -- a hairline */
+    linear-gradient(black 0 0) center / calc(100% - 2px) calc(100% - 2px) no-repeat;
 }
