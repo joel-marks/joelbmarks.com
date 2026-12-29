@@ -6,6 +6,7 @@ Joel's website, built with Astro. It replaced a Hugo site in December 2026; the 
 ## Rules
 1. Work on branches, open PRs with `gh`, and never merge without Joel's approval in chat. A merge to `main` deploys the site.
 2. `docs/migration/` is the record of the migration. The rules below are the current ones.
+3. Read https://opensendform.com/osf-integration.md before touching the form.
 
 ## Locked stack and decisions
 Full plan: `docs/migration/02-plan.md`. Verification sources are in its section 7.
