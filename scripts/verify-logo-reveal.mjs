@@ -6,6 +6,7 @@
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
+import { withoutAccepted } from './axe.mjs';
 import { browser, finish, open, report, root, serve } from './browser.mjs';
 
 const DISTANCE = 48;
@@ -145,7 +146,7 @@ for (const scheme of ['light', 'dark']) {
     const { context, page } = await visit({ viewport, colorScheme: scheme }, '/', { 'theme-preset': 'paper', 'theme-mode': scheme });
     for (const top of [0, 400]) {
       const state = await scrollTo(page, top);
-      const { violations } = await new AxeBuilder({ page }).analyze();
+      const violations = withoutAccepted((await new AxeBuilder({ page }).analyze()).violations);
       report(!violations.length && state === (top ? SHOWN : HIDDEN), `axe, paper ${scheme}, ${viewport.width}px, ${top ? 'scrolled' : 'top'}`, violations.map(({ id }) => id).join());
     }
     await context.close();

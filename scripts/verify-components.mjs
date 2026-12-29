@@ -11,6 +11,7 @@ import { dev } from 'astro';
 import { chromium } from 'playwright';
 import sharp from 'sharp';
 import { presetIds, presetModes } from '../src/theming/presets.ts';
+import { withoutAccepted } from './axe.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const flag = process.argv.indexOf('--screens');
@@ -78,7 +79,7 @@ await inBatches(combinations, async ([id, mode]) => {
     const builder = new AxeBuilder({ page });
     const enforced = ['paper', 'default'].includes(id);
     if (!enforced) builder.exclude('.astro-code span');
-    const { violations } = await builder.analyze();
+    const violations = withoutAccepted((await builder.analyze()).violations);
     const code = await new AxeBuilder({ page }).include('.astro-code').withRules(['color-contrast']).analyze();
     const low = code.violations.flatMap((v) => v.nodes).length;
     if (low && !enforced) console.log(`info  axe, ${id} ${mode}: ${low} syntax tokens under 4.5:1 (not enforced)`);

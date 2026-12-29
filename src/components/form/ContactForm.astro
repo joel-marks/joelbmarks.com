@@ -27,7 +27,13 @@ const { key, serviceUrl } = contactForm;
       <FormField type="text" name="name" label="Your name" autocomplete="name" required />
       <FormField type="email" name="email" label="Your email" autocomplete="email" required />
     </div>
-    <FormField type="textarea" name="message" label="Message" required />
+    <FormField
+      type="textarea"
+      name="message"
+      label="Message"
+      placeholder="Please use this form to request contact, don’t disclose personal details."
+      required
+    />
     <input type="text" name="_osf_hp" style="display:none" aria-hidden="true" tabindex="-1" autocomplete="off" />
     <p data-osf-notice><small>Joel Marks will use your details to respond to your message. Our form system normally deletes its copy once the message has been delivered. <a href="/privacy" target="_blank" rel="noopener">Privacy policy</a></small></p>
     <p data-osf-note>This form needs JavaScript.</p>
@@ -285,13 +291,16 @@ api.start();
 </div>
 
 <script>
-  import { watchTheme } from '../../theming/theme-state';
-
-  watchTheme(({ mode, onlyMode }) => {
+  // Read from the page, so that it also works when every theme setting is locked
+  // and the site ships no theming code.
+  const setTheme = () => {
+    const scheme = getComputedStyle(document.documentElement).colorScheme;
     for (const form of document.querySelectorAll<HTMLFormElement>('form[data-osf-embed]')) {
-      form.dataset.osfTheme = onlyMode ?? mode;
+      form.dataset.osfTheme = scheme === 'light' || scheme === 'dark' ? scheme : 'system';
     }
-  });
+  };
+  document.addEventListener('themechange', setTheme);
+  setTheme();
 </script>
 
 <style>
