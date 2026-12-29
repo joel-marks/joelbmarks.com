@@ -188,7 +188,12 @@ const jobs = [
   // 8. axe on the home page, thin h2 included, with screenshots.
   ...['light', 'dark'].flatMap((mode) => [phone, desktop].map((viewport) => async () => {
     const { context, page } = await visit('/', { viewport, colorScheme: mode, reducedMotion: 'reduce' }, { 'theme-preset': 'paper', 'theme-mode': mode });
-    const { violations } = await new AxeBuilder({ page }).analyze();
+    const results = await new AxeBuilder({ page }).analyze();
+    // Joel decided on 29 December 2026 to keep openSendForm's faded Turnstile placeholder
+    // and accept its contrast. Only that label is left out, and only of the contrast rule.
+    const violations = results.violations
+      .map((v) => (v.id === 'color-contrast' ? { ...v, nodes: v.nodes.filter(({ target }) => !target.join().startsWith('.osf-wait')) } : v))
+      .filter(({ nodes }) => nodes.length);
     const weight = await page.locator('#contact-heading').evaluate((el) => getComputedStyle(el).fontWeight);
     const rows = await page.evaluate(() => new Set(['name', 'email'].map((id) => document.getElementById(`field-${id}`).getBoundingClientRect().top)).size);
     report(!violations.length && weight === '200' && rows === (viewport === phone ? 2 : 1), `axe, h2 weight and field rows, paper ${mode}, ${viewport.width}px`, violations.map(({ id }) => id).join());
