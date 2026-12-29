@@ -2,11 +2,16 @@
  *  `oklch(from …)` is allowed: it changes a colour it is given, and names none. So is one built from variables.
  *  openSendForm's inline script is skipped, because it must stay exactly as they wrote it. */
 import { globSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
-const root = new URL('..', import.meta.url).pathname;
+const root = fileURLToPath(new URL('..', import.meta.url));
 const files = globSync(['src/**/*.{astro,css,ts,js,mjs,mdx}', 'astro.config.mjs'], { cwd: root }).filter(
   (file) => !file.startsWith('src/theming/presets/'),
 );
+if (!files.length) {
+  console.error(`Raw colour check found no files to check in ${root}`);
+  process.exit(1);
+}
 const literal = /#(?:[\da-f]{8}|[\da-f]{6}|[\da-f]{3,4})\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\((?!from\b|\$\{)/gi;
 
 /** Blanks the script but keeps its line breaks, so line numbers stay right. */

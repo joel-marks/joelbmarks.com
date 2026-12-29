@@ -5,9 +5,14 @@
  * `--list` prints every px value left in the styles, for review.
  */
 import { globSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
-const root = new URL('..', import.meta.url).pathname;
+const root = fileURLToPath(new URL('..', import.meta.url));
 const files = globSync('src/**/*.{astro,css,mdx,ts,js}', { cwd: root }).sort();
+if (!files.length) {
+  console.error(`Size check found no files to check in ${root}`);
+  process.exit(1);
+}
 const blank = (text) => text.replace(/[^\n]/g, ' ');
 const lines = (source, pattern) =>
   source.split('\n').flatMap((line, i) => (pattern.test(line) ? [[i + 1, line.trim()]] : []));
