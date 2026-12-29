@@ -63,14 +63,18 @@ const jobs = [
     await page.route(SUBMIT, (route) => ((sent = route.request().postData()), mocked({ ok: true })(route)));
     // Without a sitekey there is no Turnstile, which a test cannot pass.
     await page.route(`https://${SERVICE}/v1/form/*/token`, mocked({ ok: true, token: 'test', min_seconds: 3 }));
-    await page.route(SCRIPT, (route) => route.fulfill({ contentType: 'text/html', body: '<!DOCTYPE html><title>One moment</title>' }));
+    // Held until Send: once it has failed, openSendForm covers the form when the visitor moves on.
+    let release;
+    const held = new Promise((resolve) => { release = resolve; });
+    await page.route(SCRIPT, async (route) => { await held; await route.fulfill({ contentType: 'text/html', body: '<!DOCTYPE html><title>One moment</title>' }); });
     let left = 0;
     page.on('framenavigated', (frame) => frame === page.mainFrame() && left++);
     await page.locator('#field-name').fill('Ada');
     await page.locator('#field-email').fill('ada@example.com');
     await page.locator('#field-message').fill('Hello');
     await page.locator('form button[type="submit"]').click();
-    const panel = page.locator('.osf-panel');
+    release();
+    const panel = page.locator('.osf-over');
     const said = await panel.getByText('Your message has not been sent').waitFor({ timeout: 10_000 }).then(() => true, () => false);
     report(said && !left && (await page.locator('#field-message').inputValue()) === 'Hello', 'a blocked script: a message, the same page and the text still there');
     await page.unroute(SCRIPT);
@@ -102,7 +106,7 @@ const jobs = [
   }),
 
   // 4. The box for Turnstile holds its place from the start, in the site's mode and not
-  //    the system's. A script that never loads replaces the empty form.
+  //    the system's. A script that never loads covers the empty form.
   ...[
     ['light', 'dark', 'paper', 'light'],
     ['dark', 'light', 'paper', 'dark'],
@@ -121,8 +125,8 @@ const jobs = [
     const { context, page } = await visit('/', { viewport: desktop }, {}, true);
     await page.route(SCRIPT, (route) => route.abort());
     await page.locator('#field-name').click();
-    const said = await page.getByText('This form is not available right now', { exact: true }).waitFor({ timeout: 10_000 }).then(() => true, () => false);
-    report(said && !(await page.locator('form[data-osf-embed]').isVisible()), 'a blocked script before typing: a message replaces the form');
+    const said = await page.locator('.osf-over').getByText('This form is not available right now', { exact: true }).waitFor({ timeout: 10_000 }).then(() => true, () => false);
+    report(said && (await page.locator('#field-name').evaluate((el) => !!el.closest('[inert]'))), 'a blocked script before typing: a message covers the form');
     await context.close();
   },
 
