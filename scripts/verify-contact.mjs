@@ -52,7 +52,7 @@ const jobs = [
     report(html.includes(`<script>${starter}</script>`), 'the starter script is unchanged by the build');
     report(form.includes('data-osf-embed="3"') && form.includes('data-osf-turnstile') && form.includes('data-osf-load="focus"') && !/ (?:action|method|data-osf-contact)=/.test(form) && !html.includes('osf.js?v='),
       'the form tag waits for focus, and has no action and no version', form);
-    report(/<p data-osf-notice[^>]*><small[^>]*>We will use your details[^<]*<a href="\/privacy"[\s\S]*?<button[^>]*type="submit"[^>]*disabled/.test(html), 'the notice about personal details is in the page, above the button');
+    report(/<p data-osf-notice[^>]*><small[^>]*>Joel Marks will use your details[^<]*<a href="\/privacy"[\s\S]*?<button[^>]*type="submit"[^>]*disabled/.test(html), 'the notice about personal details is in the page, above the button');
   },
 
   // 2. The service answers its script with a web page, as a bot check does. The visitor
