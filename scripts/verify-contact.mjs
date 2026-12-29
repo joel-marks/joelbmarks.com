@@ -7,6 +7,7 @@
 import { mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
+import { withoutAccepted } from './axe.mjs';
 import { browser, finish, open, report, root, serve } from './browser.mjs';
 
 const dist = join(root, 'dist');
@@ -189,11 +190,7 @@ const jobs = [
   ...['light', 'dark'].flatMap((mode) => [phone, desktop].map((viewport) => async () => {
     const { context, page } = await visit('/', { viewport, colorScheme: mode, reducedMotion: 'reduce' }, { 'theme-preset': 'paper', 'theme-mode': mode });
     const results = await new AxeBuilder({ page }).analyze();
-    // Joel decided on 29 December 2026 to keep openSendForm's faded Turnstile placeholder
-    // and accept its contrast. Only that label is left out, and only of the contrast rule.
-    const violations = results.violations
-      .map((v) => (v.id === 'color-contrast' ? { ...v, nodes: v.nodes.filter(({ target }) => !target.join().startsWith('.osf-wait')) } : v))
-      .filter(({ nodes }) => nodes.length);
+    const violations = withoutAccepted(results.violations);
     const weight = await page.locator('#contact-heading').evaluate((el) => getComputedStyle(el).fontWeight);
     const rows = await page.evaluate(() => new Set(['name', 'email'].map((id) => document.getElementById(`field-${id}`).getBoundingClientRect().top)).size);
     report(!violations.length && weight === '200' && rows === (viewport === phone ? 2 : 1), `axe, h2 weight and field rows, paper ${mode}, ${viewport.width}px`, violations.map(({ id }) => id).join());

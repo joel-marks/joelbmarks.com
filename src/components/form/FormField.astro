@@ -3,12 +3,14 @@ interface Props {
   type: 'text' | 'email' | 'textarea';
   name: string;
   label: string;
+  /** A hint, not a name. It goes away on focus and comes back if the field is left empty. */
+  placeholder?: string;
   required?: boolean;
   rows?: number;
   autocomplete?: 'email' | 'name';
 }
 
-const { type, name, label, required = false, rows = 7, autocomplete } = Astro.props;
+const { type, name, label, placeholder, required = false, rows = 7, autocomplete } = Astro.props;
 const id = `field-${name}`;
 ---
 
@@ -16,9 +18,9 @@ const id = `field-${name}`;
   <label for={id}>{label}</label>
   {
     type === 'textarea' ? (
-      <textarea id={id} name={name} rows={rows} required={required} />
+      <textarea id={id} name={name} rows={rows} placeholder={placeholder} required={required} />
     ) : (
-      <input id={id} type={type} name={name} required={required} autocomplete={autocomplete} />
+      <input id={id} type={type} name={name} placeholder={placeholder} required={required} autocomplete={autocomplete} />
     )
   }
 </div>
@@ -56,6 +58,16 @@ const id = `field-${name}`;
     height: 10rem;
     min-height: 6rem;
     resize: vertical;
+  }
+
+  /* The contrast gate holds --muted on --bg to 4.5:1 in every preset. */
+  ::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+
+  :focus::placeholder {
+    color: transparent;
   }
 
   :is(input, textarea):hover {

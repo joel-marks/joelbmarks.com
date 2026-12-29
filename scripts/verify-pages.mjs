@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
 import { preview } from 'astro';
 import { chromium } from 'playwright';
+import { withoutAccepted } from './axe.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const paths = globSync('dist/**/*.html', { cwd: root })
@@ -113,7 +114,7 @@ for (const [preset, scheme, tint] of looks) {
   const found = (await inBatches(paths, async (path) => {
     const page = await open(path, { scheme, preset, tint });
     const [applied, turned] = await page.evaluate(() => [document.documentElement.dataset.theme, window.siteTheme.tint.current().value]);
-    const { violations } = await new AxeBuilder({ page }).analyze();
+    const violations = withoutAccepted((await new AxeBuilder({ page }).analyze()).violations);
     await page.context().close();
     if (applied !== preset || turned !== tint) return [`${path} shows ${applied} at ${turned}`];
     return violations.map((v) => `${path} ${v.id} (${v.nodes.length})`);
