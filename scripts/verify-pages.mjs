@@ -5,11 +5,12 @@
  * a 20px browser font, and 200% zoom, both at 320px wide (WCAG 1.4.4, 1.4.10).
  */
 import { globSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
 import { preview } from 'astro';
 import { chromium } from 'playwright';
 
-const root = new URL('..', import.meta.url).pathname;
+const root = fileURLToPath(new URL('..', import.meta.url));
 const paths = globSync('dist/**/*.html', { cwd: root })
   .map((file) => file.replace(/^dist/, '').replace(/index\.html$/, ''))
   // Leaves at once for the home page. verify-contact.mjs checks it.

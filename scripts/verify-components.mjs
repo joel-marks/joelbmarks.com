@@ -5,13 +5,14 @@
  */
 import { existsSync, globSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
 import { dev } from 'astro';
 import { chromium } from 'playwright';
 import sharp from 'sharp';
 import { presetIds, presetModes } from '../src/theming/presets.ts';
 
-const root = new URL('..', import.meta.url).pathname;
+const root = fileURLToPath(new URL('..', import.meta.url));
 const flag = process.argv.indexOf('--screens');
 const screens = flag > 0 && process.argv[flag + 1];
 
